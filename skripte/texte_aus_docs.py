@@ -14,7 +14,7 @@ ERSATZ = {
     6: '{{grafik: pingpong-rollen}}',
     12: '{{werkzeug: uebungs-app | Demo: Übungs-App nach der Schularbeit}}',
     19: '{{werkzeug: prompt-baukasten | Prompt-Baukasten für Lernspiele}}',
-    21: '{{werkzeug: quizturnier | Quizturnier am Beamer}}\n\n{{platzhalter: Link zur öffentlichen Version des Quiz Rumble folgt.}}',
+    21: '{{werkzeug: quizturnier | Quizturnier am Beamer}}',
     24: '{{platzhalter: Link zum PDF mit allen 24 Türchen folgt, falls entschieden.}}',
 }
 KARTEN = {8, 24}          # Tabellen am Handy als Karten
