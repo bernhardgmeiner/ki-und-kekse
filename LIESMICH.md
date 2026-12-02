@@ -39,6 +39,7 @@ Die Texte stammen aus den beiden Docs des Projekts. Neu einlesen: beide Docs als
 - `grafiken/`: Grafiken für Türchen (Rollen in Türchen 6); neu erzeugen mit `node skripte/grafiken.mjs`
 - `bauen.mjs`: baut alles nach `_site/`; läuft bei jedem Commit automatisch (GitHub Actions)
 - `skripte/tests/`: Browser-Tests für Bilderset, Turnier, Übungs-App und Sperre (Playwright, Server auf localhost:8765 mit `_site/` als Wurzel)
+- `skripte/tagesbericht.py`: Tagesbericht aus GoatCounter (Seitenbesuche, Personen über das Ereignis `besuch`, Türchen, Herkunft) als Mail-HTML mit zwei Diagrammen; läuft als geplante Aufgabe jeden Morgen im Dezember. Den API-Schlüssel bekommt das Skript als Datei, er liegt nie im Repo.
 - `skripte/vorschaubilder.mjs`: erzeugt die Bilder für geteilte Links neu; nur nötig, wenn sich Titel ändern
 
 ## Vorschau
