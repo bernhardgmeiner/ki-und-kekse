@@ -151,6 +151,17 @@
     } else if (K.zaehler) {
       var s = doc.createElement('script'); s.async = true; s.src = '/statisch/goatcounter-count-v5.js'; // count.v5.js von gc.zgo.at, selbst gehostet (ISC-Lizenz)
       s.setAttribute('data-goatcounter', 'https://' + K.zaehler + '.goatcounter.com/count');
+      // Zusätzlich auf jeder Seite derselbe Zähler „besuch“: GoatCounter zählt eine Person pro Pfad nur einmal
+      // in acht Stunden, also misst „besuch“ Einzelpersonen, egal wie viele Seiten jemand öffnet. Speichert nichts im Browser.
+      s.addEventListener('load', function () {
+        var gc = window.goatcounter; if (!gc || !gc.count) return;
+        var zaehle = function () { gc.count({ path: 'besuch', title: 'Besuch (eine Person pro 8 Stunden)', event: true }); };
+        if (!('visibilityState' in doc) || doc.visibilityState === 'visible') zaehle();
+        else {
+          var f = function () { if (doc.visibilityState !== 'visible') return; doc.removeEventListener('visibilitychange', f); zaehle(); };
+          doc.addEventListener('visibilitychange', f);
+        }
+      });
       doc.head.appendChild(s);
     }
   }
