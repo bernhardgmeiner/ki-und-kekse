@@ -14,6 +14,7 @@ WIEN = ZoneInfo("Europe/Vienna")
 START = date(2026, 11, 21)        # Seite live seit 21.11.2026
 KALENDER = date(2026, 12, 1)      # Türchen 1
 BESUCH_AB = date(2026, 12, 3)     # erster ganzer Tag mit dem Zähler „besuch“ (eingebaut 2.12., ca. 17:10)
+STICKER_AB = date(2026, 12, 4)    # Instagram-Sticker auf der Startseite live seit 4.12., ca. 8:00 (Ereignis „instagram-sticker“)
 GRUEN, GELB, GRAU = "#1f5c3f", "#e2a72e", "#9aa59f"
 WT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
 WT_LANG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
@@ -79,12 +80,14 @@ def main():
     tage = [START + timedelta(days=i) for i in range((tag - START).days + 1)]
 
     hits = api(token, "stats/hits", start=utc(START), end=utc(tag, True), limit=100).get("hits", [])
-    seiten, besuch = {}, {}
+    seiten, besuch, sticker = {}, {}, {}
     for h in hits:
         serie = {s["day"]: s.get("daily", 0) for s in h.get("stats", [])}
         if h.get("event"):
             if h["path"] == "besuch":
                 besuch = serie
+            elif h["path"] == "instagram-sticker":
+                sticker = serie
             continue
         seiten[h["path"]] = {"titel": h.get("title", ""), "serie": serie}
     pro_tag = {d.isoformat(): sum(s["serie"].get(d.isoformat(), 0) for s in seiten.values()) for d in tage}
@@ -120,6 +123,9 @@ def main():
         "personen": besuch.get(tag.isoformat()) if tag >= BESUCH_AB else None,
         "personen_vortag": besuch.get(vortag) if tag - timedelta(days=1) >= BESUCH_AB else None,
         "besuche_kalender": sum(v for k, v in pro_tag.items() if date.fromisoformat(k) >= KALENDER),
+        "sticker": sticker.get(tag.isoformat(), 0) if tag >= STICKER_AB else None,
+        "sticker_vortag": sticker.get(vortag) if tag - timedelta(days=1) >= STICKER_AB else None,
+        "sticker_gesamt": sum(v for k, v in sticker.items() if date.fromisoformat(k) <= tag),
         "personen_tage": sum(v for k, v in besuch.items() if date.fromisoformat(k) >= BESUCH_AB and date.fromisoformat(k) <= tag),
         "pro_tag": pro_tag, "besuch": {k: v for k, v in besuch.items() if date.fromisoformat(k) >= BESUCH_AB},
         "tuerchen": tuerchen, "seiten": seiten_tag, "herkunft": herkunft, "laender": laender, "geraete": geraete,
@@ -129,7 +135,7 @@ def main():
     json.dump(erg, open(os.path.join(a.aus, "daten.json"), "w"), ensure_ascii=False, indent=1)
     diagramme(erg, tage, a.aus)
     open(os.path.join(a.aus, "mail.html"), "w", encoding="utf-8").write(mail(erg))
-    print(json.dumps({"tag": erg["tag"], "personen": erg["personen"], "besuche": erg["besuche"],
+    print(json.dumps({"tag": erg["tag"], "personen": erg["personen"], "besuche": erg["besuche"], "sticker": erg["sticker"],
                       "besuche_vortag": erg["besuche_vortag"], "seit_1_12": erg["besuche_kalender"]}, ensure_ascii=False))
 
 
@@ -224,6 +230,11 @@ def mail(erg):
     gesamt = (f'Seit Türchen 1 insgesamt <b>{erg["besuche_kalender"]}</b> Seitenbesuche'
               + (f', dazu <b>{erg["personen_tage"]}</b> gezählte Personen-Tage seit 3.12. (wer an zwei Tagen kommt, zählt zweimal)' if erg["personen_tage"] else '')
               + '.')
+    if erg["sticker"] is not None:
+        gesamt += (f' Auf den Instagram-Sticker der Startseite haben <b>{erg["sticker"]}</b> Personen getippt'
+                   + (f' (Vortag {erg["sticker_vortag"]})' if erg["sticker_vortag"] is not None else ' (erster Tag, live ab etwa 8 Uhr)')
+                   + (f', seit dem 4.12. insgesamt <b>{erg["sticker_gesamt"]}</b>' if erg["sticker_gesamt"] != erg["sticker"] else '')
+                   + '.')
     return f'''<div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;background:#f6f4ee;padding:18px 10px"><div style="max-width:700px;margin:0 auto">
 <div style="font-size:13px;color:#888">KI &amp; Kekse · Tagesbericht</div>
 <h1 style="font-size:23px;margin:3px 0 12px;color:{GRUEN}">{lang(tag)}</h1>
