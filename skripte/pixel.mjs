@@ -62,6 +62,20 @@ w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.
 .w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w.w`,
 };
 
+// Instagram-Kamera, 11 × 11, für den Sticker auf der Startseite
+RASTER.insta = `
+.xxxxxxxxx.
+x.........x
+x.......x.x
+x...xxx...x
+x..x...x..x
+x..x...x..x
+x..x...x..x
+x...xxx...x
+x.........x
+x.........x
+.xxxxxxxxx.`;
+
 RASTER.band = RASTER.bandEntwurf.trim().split('\n').map((z) => z.slice(5, 45)).join('\n');
 
 const ZIFFERN = {
@@ -102,5 +116,6 @@ export const PIXEL_CSS = [
   `.keks7{--img:${alsUrl(svg(RASTER.keks7))}}`,
   `.keks12{--img:${alsUrl(svg(RASTER.keks12))}}`,
   `.band{--img-band:${alsUrl(svg(RASTER.band))}}`,
+  `.insta{--img:${alsUrl(svg(RASTER.insta))}}`,
   ...Array.from({ length: 24 }, (_, i) => `.z${i + 1}{--img:${alsUrl(svg(zahlRaster(i + 1)))}}`),
 ].join('\n') + '\n';

@@ -60,6 +60,23 @@ a.tuer:hover{transform:translateY(-2px)}
 @keyframes wackeln{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
 @media (prefers-reduced-motion:reduce){.tuer.wackelt{animation:none}a.tuer:hover{transform:none}}
 
+/* Instagram-Sticker: gestrickter Aufnäher, schräg aufgenäht. Handy und Tablet: Ecke rechts oben auf dem Band; breit: neben dem Zeichen. */
+.sticker{--d:116px;position:absolute;z-index:2;top:34px;right:10px;width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;background:var(--rot);color:var(--creme);text-decoration:none;transform:rotate(-9deg);box-shadow:0 0 0 3px var(--gruen-dunkel),0 5px 0 3px rgba(0,0,0,.25);transition:transform .2s;animation:aufnaehen .5s .5s cubic-bezier(.3,1.6,.5,1) backwards}
+.sticker::before{content:"";position:absolute;inset:calc(var(--d)*.19);border-radius:50%;border:2px dashed rgba(246,239,227,.7);pointer-events:none}
+.sticker::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background-image:var(--strick);background-size:6px 6px}
+.sticker:hover,.sticker:focus-visible{color:var(--creme);transform:rotate(0deg) scale(1.05)}
+.sticker-rand{position:absolute;inset:0;width:100%;height:100%;animation:drehen 30s linear infinite}
+.sticker-rand text{font-family:var(--pixel);font-weight:600;font-size:9.6px;letter-spacing:.02em;fill:var(--creme)}
+.sticker-mitte{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--d)*.035);padding-bottom:calc(var(--d)*.02)}
+.insta{display:block;width:calc(var(--d)*.25);height:calc(var(--d)*.25);background-color:var(--gelb);-webkit-mask:var(--img) center/100% 100% no-repeat;mask:var(--img) center/100% 100% no-repeat}
+.sticker-folg{font-family:var(--pixel);font-weight:700;font-size:calc(var(--d)*.115);line-height:1;white-space:nowrap}
+@keyframes drehen{to{transform:rotate(360deg)}}
+@keyframes aufnaehen{from{transform:rotate(-30deg) scale(.4);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
+@media (max-width:359px){.sticker{--d:100px;top:28px;right:6px}}
+@media (min-width:720px){.sticker{--d:136px;top:40px;right:20px}}
+@media (min-width:960px){.sticker{--d:148px;top:196px;right:auto;left:calc(50% + 236px)}}
+@media (prefers-reduced-motion:reduce){.sticker,.sticker-rand{animation:none}.sticker{transition:none}}
+
 .fuss{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;padding:32px 24px 40px;max-width:560px;margin:0 auto}
 .fuss .links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:15px;font-weight:600}
 .fuss .fuer-alle{margin:0;font-size:16px;line-height:1.5;font-weight:500}

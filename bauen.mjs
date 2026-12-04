@@ -160,6 +160,13 @@ function kopfbereich({ titel, beschreibung, url, bild, tiefe, tuer = 0, startsei
 `;
 }
 
+// Aufnäher auf dem Pullover: führt zu Instagram. GoatCounter zählt Klicks als Ereignis „instagram-sticker“.
+const RANDTEXT = 'JEDEN MORGEN DAS TÜRCHEN ALS STORY • ';
+const sticker = `<a class="sticker" href="${E.instagram}" data-goatcounter-click="instagram-sticker" data-goatcounter-title="Instagram-Sticker auf der Startseite" aria-label="Folg mir auf Instagram: jeden Morgen das Türchen als Story">
+<svg class="sticker-rand" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="sticker-kreis" d="M50,50 m-38.5,0 a38.5,38.5 0 1,1 77,0 a38.5,38.5 0 1,1 -77,0"/></defs><text><textPath href="#sticker-kreis" textLength="241" lengthAdjust="spacing">${RANDTEXT}</textPath></text></svg>
+<span class="sticker-mitte" aria-hidden="true"><span class="insta"></span><span class="sticker-folg">Folg mir</span></span>
+</a>`;
+
 const recht = `<a href="${E.impressum}">Impressum</a> · <a href="${E.datenschutz}">Datenschutz</a>`;
 
 function startseite() {
@@ -169,6 +176,7 @@ function startseite() {
     beschreibung: E.beschreibung, url: `${E.url}/`, bild: 'statisch/vorschau/start.png', tiefe: '', startseite: true,
   }) + `<div class="pullover">
 <div style="padding-top:24px"><div class="band" aria-hidden="true"></div></div>
+${sticker}
 <header class="kopf">
 <a class="name" href="${E.homepage}">Bernhard Gmeiner</a>
 <span class="px strick zeichen" aria-hidden="true"></span>
