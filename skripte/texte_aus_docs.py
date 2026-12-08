@@ -17,7 +17,7 @@ ERSATZ = {
     21: '{{werkzeug: quizturnier | Quizturnier am Beamer}}',
     24: '{{platzhalter: Link zum PDF mit allen 24 Türchen folgt, falls entschieden.}}',
 }
-KARTEN = {8, 24}          # Tabellen am Handy als Karten
+KARTEN = {8, 13, 21, 24}          # Tabellen am Handy als Karten
 
 def abschnitte(md):
     teile = re.split(r'^## Türchen (\d+): (.+)$', md, flags=re.M)
