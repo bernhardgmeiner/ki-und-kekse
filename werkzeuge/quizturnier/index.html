@@ -11,7 +11,7 @@
 body{background:var(--creme)}
 .kopf{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:var(--gruen);color:var(--creme)}
 .kopf h1{color:var(--creme);font-size:20px}
-.kopf .neben{border-color:var(--creme);color:var(--creme);min-height:40px}
+.kopf .neben{border-color:var(--creme);color:var(--creme)}
 .zwei{display:grid;gap:16px;grid-template-columns:1fr}
 @media (min-width:760px){.zwei{grid-template-columns:1fr 2fr}}
 #fragen{min-height:220px;font-size:14.5px;white-space:pre;overflow-wrap:normal;overflow-x:auto}
@@ -20,17 +20,18 @@ body{background:var(--creme)}
 .status.fehler{color:var(--rot);font-weight:600}
 /* Turnierbaum */
 .baum{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 12px}
-.runde{flex:1 0 170px;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
-.runde h2{font-size:16px;text-align:center}
+.runde{flex:1 0 clamp(170px,15vw,320px);display:flex;flex-direction:column;justify-content:space-around;gap:12px}
+.runde h2{font-size:clamp(16px,1.4vw,26px);text-align:center}
 .spiel{background:var(--papier);border:2px solid var(--gruen)}
 .spiel.aktiv{border-color:var(--rot);box-shadow:0 0 0 3px var(--gelb)}
-.spiel div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;min-height:36px;font-weight:600}
+.spiel div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;min-height:36px;font-weight:600;font-size:clamp(17px,1.6vw,30px);overflow-wrap:anywhere}
 .spiel div + div{border-top:1px solid #d9cdb8}
 .spiel .sieg{background:var(--gelb)}
 .spiel .raus{color:#8c8178;text-decoration:line-through}
 .spiel .leer{color:#8c8178;font-weight:400;font-style:italic}
 .leiste{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}
-.vorrat{font-weight:700;font-size:16px}
+.vorrat{font-weight:700;font-size:clamp(16px,1.2vw,22px)}
+#s-baum,#s-ende{max-width:none}
 .vorrat.knapp{color:var(--rot)}
 /* Duell */
 .duell{display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 70px);padding:14px 16px}
@@ -38,11 +39,11 @@ body{background:var(--creme)}
 .team{padding:8px 10px;background:var(--gruen);color:var(--creme);font-family:var(--pixel);font-weight:600;font-size:clamp(18px,2.6vw,34px);overflow-wrap:anywhere}
 .team .pkt{display:block;font-size:.7em;color:var(--gelb)}
 .vs{font-family:var(--pixel);font-size:clamp(16px,2vw,26px);color:var(--rot)}
-.frage{margin:0;font-weight:700;font-size:clamp(22px,3.6vw,50px);line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.frage{margin:0;font-weight:700;font-size:clamp(22px,3.6vw,72px);line-height:1.15;text-align:center;overflow-wrap:anywhere}
 .antworten{display:grid;gap:10px;grid-template-columns:1fr}
 @media (min-width:760px){.antworten{grid-template-columns:repeat(3,1fr)}}
-.antwort{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--papier);border:3px solid var(--gruen);font-size:clamp(18px,2.4vw,32px);font-weight:600;overflow-wrap:anywhere}
-.antwort b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;background:var(--gruen);color:var(--creme);font-family:var(--pixel)}
+.antwort{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--papier);border:3px solid var(--gruen);font-size:clamp(18px,2.4vw,46px);font-weight:600;overflow-wrap:anywhere}
+.antwort b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;background:var(--gruen);color:var(--creme);font-family:"Figtree",system-ui,sans-serif;font-weight:800}
 .antwort.richtig{background:#e3f3e8;border-color:var(--ok)}
 .antwort.richtig b{background:var(--ok)}
 .antwort.blass{opacity:.45}
@@ -54,7 +55,9 @@ body{background:var(--creme)}
 /* Ende */
 .krone{font-family:var(--pixel);font-size:clamp(30px,6vw,80px);font-weight:700;color:var(--rot);text-align:center;margin:10px 0 0}
 .ende-name{font-size:clamp(26px,5vw,64px);font-weight:800;text-align:center;margin:6px 0 18px}
+.liste{font-size:clamp(17px,1.7vw,32px)}
 .liste li{margin-top:10px}
+#falsch-titel{font-size:clamp(20px,1.9vw,36px)}
 .liste .loes{color:var(--ok);font-weight:700}
 </style>
 </head>
@@ -71,7 +74,7 @@ body{background:var(--creme)}
 <div class="zwei">
 <div class="feld">
 <label for="teams">Teams, eines pro Zeile</label>
-<textarea id="teams" spellcheck="false" autocomplete="off">Team 1
+<textarea id="teams" spellcheck="false">Team 1
 Team 2
 Team 3
 Team 4
@@ -86,12 +89,13 @@ Team 8</textarea>
 </div>
 <div class="feld">
 <label for="fragen">Fragen: Frage, A, B, C, richtige Antwort</label>
-<textarea id="fragen" spellcheck="false" autocomplete="off" placeholder="Aus einer Tabelle kopieren (Spalten mit Tabulator) oder die Tabelle mit senkrechten Strichen aus dem Chat einfügen."></textarea>
+<p class="klein" id="fragen-hilfe" style="margin:0 0 6px">Kopier die Fragen aus einer Tabelle (Spalten mit Tabulator) oder füg die Tabelle mit senkrechten Strichen aus dem Chat ein.</p>
+<textarea id="fragen" spellcheck="false" aria-describedby="fragen-hilfe"></textarea>
 <div class="reihe" style="margin-top:8px"><button type="button" class="neben" id="beispiel">Drei Beispielfragen einfügen</button></div>
 <p class="status" id="status" aria-live="polite"></p>
 </div>
 </div>
-<p class="klein">Kopfzeile und Trennlinie werden übersprungen, weitere Spalten ignoriert. Die Fragen kommen in der Reihenfolge der Liste, keine zweimal. Nichts wird gespeichert oder verschickt; Teamnamen genügen.</p>
+<p class="klein">Kopfzeile und weitere Spalten stören nicht. Die Fragen kommen in der Reihenfolge der Liste, keine zweimal. Nichts wird gespeichert oder verschickt; Teamnamen genügen.</p>
 <div class="reihe"><button type="button" class="knopf" id="los">Paarungen auslosen</button></div>
 </section>
 
@@ -166,22 +170,36 @@ Team 8</textarea>
     return null;
   }
   function sauber(t) { return t.replace(/\*\*|__|`/g, '').trim(); }
+  // Kopfzeile am Inhalt erkennen: eine Zelle „Frage“ oder die Zellen A, B, C nebeneinander (ohne Lösungsbuchstaben danach).
+  // Liefert die Spalte, in der die Frage steht, oder -1.
+  function kopfSpalte(z) {
+    for (var i = 0; i < z.length; i++) if (/^(quiz)?fragen?$|^questions?$/i.test(z[i])) return i;
+    for (var k = 1; k + 2 < z.length; k++)
+      if (/^a$/i.test(z[k]) && /^b$/i.test(z[k + 1]) && /^c$/i.test(z[k + 2]) && !/^\(?[ABC]\)?[).:]?$/i.test(z[k + 3] || '')) return k - 1;
+    return -1;
+  }
   function liesFragen(text) {
-    var fragen = [], fehler = [], ersteZeile = true;
+    var fragen = [], fehler = [], zeilen = [];
     text.split(/\r?\n/).forEach(function (zeile, i) {
       if (!zeile.trim()) return;
       var z = zellen(zeile);
       if (!z) { fehler.push('Zeile ' + (i + 1) + ': keine Spalten erkannt'); return; }
       z = z.map(sauber);
       if (z.every(function (c) { return /^:?-{2,}:?$/.test(c) || c === ''; })) return;       // Trennlinie
-      var r = (z[4] || '').toUpperCase().match(/^\(?([ABC])\)?[).:]?$/), war = ersteZeile;
-      ersteZeile = false;
+      zeilen.push({ nr: i + 1, z: z });
+    });
+    // Steht die Frage nicht in der ersten Spalte (Nummernspalte davor), verschiebt sich alles um diesen Versatz
+    var versatz = 0, kopf = zeilen.length ? kopfSpalte(zeilen[0].z) : -1;
+    if (kopf >= 0) { versatz = kopf; zeilen.shift(); }
+    else if (zeilen.length && zeilen.every(function (x) { return x.z.length > 5 && /^\d+[.)]?$/.test(x.z[0]); })) versatz = 1;
+    zeilen.forEach(function (x) {
+      var z = x.z.slice(versatz);
+      var r = (z[4] || '').toUpperCase().match(/^\(?([ABC])\)?[).:]?$/);
       if (z.length < 5 || !r) {
-        if (war) return;                                                                      // Kopfzeile
-        fehler.push('Zeile ' + (i + 1) + ': ' + (z.length < 5 ? 'weniger als fünf Spalten' : 'richtige Antwort ist nicht A, B oder C'));
+        fehler.push('Zeile ' + x.nr + ': ' + (z.length < 5 ? 'weniger als fünf Spalten' : 'richtige Antwort ist nicht A, B oder C'));
         return;
       }
-      if (!z[0] || !z[1] || !z[2] || !z[3]) { fehler.push('Zeile ' + (i + 1) + ': leere Zelle'); return; }
+      if (!z[0] || !z[1] || !z[2] || !z[3]) { fehler.push('Zeile ' + x.nr + ': leere Zelle'); return; }
       fragen.push({ f: z[0], a: [z[1], z[2], z[3]], r: 'ABC'.indexOf(r[1]) });
     });
     return { fragen: fragen, fehler: fehler };
@@ -192,7 +210,7 @@ Team 8</textarea>
   function pruefeEingabe() {
     var e = liesFragen($('fragen').value), n = teamsLesen().length, p = +$('punkte').value;
     var duelle = Math.max(0, n - 1), bedarf = duelle * 3 * p, txt = [], el = $('status');
-    if (n < 2) txt.push('Es braucht mindestens zwei Teams.');
+    if (n < 2) txt.push('Trag mindestens zwei Teams ein.');
     if (n > 16) txt.push('Höchstens 16 Teams.');
     txt.push(e.fragen.length + (e.fragen.length === 1 ? ' Frage erkannt.' : ' Fragen erkannt.'));
     if (n >= 2) txt.push('Mit ' + n + ' Teams gibt es ' + duelle + (duelle === 1 ? ' Duell' : ' Duelle') + '. Rechne mit etwa ' + 3 * p + ' Fragen pro Duell, also ' + bedarf + '.');
@@ -318,7 +336,7 @@ Team 8</textarea>
     $('t-a').innerHTML = ''; $('t-b').innerHTML = '';
     [['t-a', s.a, s.pa], ['t-b', s.b, s.pb]].forEach(function (x) {
       var el = $(x[0]); el.appendChild(document.createTextNode(name(x[1])));
-      var p = document.createElement('span'); p.className = 'pkt'; p.textContent = x[2] + (S.punkte > 1 ? ' von ' + S.punkte : '') + (x[2] === 1 ? ' Punkt' : ' Punkte');
+      var p = document.createElement('span'); p.className = 'pkt'; p.textContent = S.punkte > 1 ? x[2] + ' von ' + S.punkte + ' Punkten' : x[2] + (x[2] === 1 ? ' Punkt' : ' Punkte');
       el.appendChild(p);
     });
     $('w-a').textContent = 'Punkt für ' + name(s.a);
@@ -385,6 +403,7 @@ Team 8</textarea>
     }
     S.meldung = ergebnis === 'beide' ? 'Beide richtig: nächste Frage.' : ergebnis === 'keins' ? 'Beide falsch: nächste Frage.' : 'Punkt für ' + name(ergebnis === 'a' ? s.a : s.b) + '.';
     zieheFrage();
+    if (S.frage === null) S.meldung = '';      // dann steht dort nur „Die Fragen sind aus“
     zeige('duell');
   }
   function entscheide(seite) {
@@ -415,8 +434,16 @@ Team 8</textarea>
   $('zum-baum').onclick = function () { zeige('baum'); };
   ['zurueck-baum', 'zurueck-duell', 'zurueck-ende'].forEach(function (id) { $(id).onclick = zuruecknehmen; });
   $('baum-ende').onclick = function () { zeige('baum'); };
-  $('neu').onclick = function () { S = null; verlauf = []; zeige('start'); pruefeEingabe(); };
-  $('abbruch').onclick = function () { S = null; verlauf = []; zeige('start'); pruefeEingabe(); };
+  // Ein Fehlklick soll kein Turnier kosten: Rückfrage vor dem Beenden und vor dem Neuladen oder Verlassen
+  function beende() {
+    if (S && !confirm('Turnier beenden? Der Turnierbaum geht verloren.')) return;
+    S = null; verlauf = []; zeige('start'); pruefeEingabe();
+  }
+  $('neu').onclick = beende;
+  $('abbruch').onclick = beende;
+  window.addEventListener('beforeunload', function (e) { if (S) { e.preventDefault(); e.returnValue = ''; } });
+  // Nach dem Neuladen stellt der Browser Teams und Fragen wieder her; dann den Status neu rechnen
+  window.addEventListener('pageshow', function () { setTimeout(pruefeEingabe, 0); setTimeout(pruefeEingabe, 300); });
   $('voll').onclick = function () {
     try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {}
   };

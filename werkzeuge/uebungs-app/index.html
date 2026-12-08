@@ -13,7 +13,7 @@ body{background:var(--papier)}
 .demo{margin:0 0 14px;padding:8px 12px;background:var(--gelb);font-weight:600;font-size:14.5px}
 .balken{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 5.2em;gap:8px 10px;align-items:center;margin-top:8px}
 .balken label{margin:0;font-size:15px}
-.balken input{min-height:40px;padding:6px 8px;text-align:center}
+.balken input{min-height:44px;padding:6px 8px;text-align:center}
 .spur{height:18px;background:#e8dfd0;position:relative}
 .spur i{position:absolute;inset:0 auto 0 0;background:var(--gruen)}
 .spur.schwach i{background:var(--rot)}
@@ -45,7 +45,7 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
 
 <!-- Start -->
 <section id="s-start">
-<div class="feld"><label for="spitzname">Dein Spitzname</label><input type="text" id="spitzname" maxlength="24" autocomplete="off" placeholder="zum Beispiel Kekskrümel"></div>
+<div class="feld"><label for="spitzname">Dein Spitzname</label><input type="text" id="spitzname" maxlength="24" autocomplete="off" placeholder="zum Beispiel Bücherwurm"></div>
 <h2 style="margin-top:16px">Deine Punkte bei der Schularbeit</h2>
 <div id="eingaben"></div>
 <div class="vorschlag" id="vorschlag" hidden></div>
@@ -58,7 +58,7 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
 <div class="text" id="u-text" hidden></div>
 <p class="aufgabe" id="u-aufgabe"></p>
 <div class="optionen" id="u-optionen"></div>
-<form class="eingabe" id="u-eingabe" hidden onsubmit="return false"><input type="text" id="u-feld" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Deine Antwort"><button type="submit" class="knopf">Prüfen</button></form>
+<form class="eingabe" id="u-eingabe" hidden onsubmit="return false"><input type="text" id="u-feld" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Deine Antwort" placeholder="nur die fehlenden Wörter"><button type="submit" class="knopf">Prüfen</button></form>
 <div class="rueck" id="u-rueck" hidden></div>
 <div class="reihe" style="margin-top:14px"><button type="button" class="knopf" id="u-weiter" hidden>Weiter</button><button type="button" class="neben" id="u-abbruch">Zur Übersicht</button></div>
 </section>
@@ -85,13 +85,14 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
     'Mia, 14, went there for the first time last month. “My headphones only worked on one side,” she says. “A volunteer called Tom showed me how to open them. A small cable was loose. We fixed it in twenty minutes.” Mia was surprised that nobody repaired the headphones for her. “I had to do it myself, with Tom’s help. Now I know how it works.”',
     'Not everything can be saved. Tom says that about one in three things can’t be repaired, often because spare parts are missing. Visitors pay nothing, but many leave a small donation for tools and coffee.'
   ];
-  // Bereiche der erfundenen Schularbeit; ueben = false lässt sich in der Datei nicht prüfen
+  // Bereiche der erfundenen Schularbeit; ueben = false lässt sich in der Datei nicht prüfen.
+  // „Weiterlernen“: thema ergibt „Erklär mir <thema> in drei Sätzen …“ (Passiv wortgleich mit Türchen 12), auftrag ersetzt den ganzen Auftrag
   var BEREICHE = [
     { id: 'listening', name: 'Listening', max: 10, ueben: false, im: 'beim Hörverstehen', thema: 'wie ich mich auf Hörtexte vorbereite' },
-    { id: 'reading', name: 'Reading', max: 10, ueben: true, im: 'beim Leseverstehen', thema: 'wie ich bei einem Lesetext mit Fragen vorgehe', text: true },
+    { id: 'reading', name: 'Reading', max: 10, ueben: true, im: 'beim Leseverstehen', auftrag: 'Erklär mir in drei Sätzen, wie ich bei einem Lesetext mit Fragen vorgehe. Gib mir dann einen kurzen Text mit acht Fragen, eine nach der anderen, und verrate die Lösung erst, wenn ich es versucht habe.', text: true },
     { id: 'passive', name: 'Passive Voice', max: 10, ueben: true, im: 'im Passiv', thema: 'die Bildung des Passivs' },
     { id: 'if', name: 'If-Sätze', max: 10, ueben: true, im: 'bei den If-Sätzen', thema: 'den Unterschied zwischen dem ersten und dem zweiten If-Satz' },
-    { id: 'vocab', name: 'Vocabulary', max: 10, ueben: true, im: 'beim Wortschatz zum Thema Reisen und Umwelt', thema: 'wie ich mir neue Wörter zum Thema Reisen und Umwelt merke' },
+    { id: 'vocab', name: 'Vocabulary', max: 10, ueben: true, im: 'beim Wortschatz zum Thema Reisen und Umwelt', auftrag: 'Erklär mir in drei Sätzen, wie ich mir neue Wörter merke. Frag mich dann acht Wörter zum Thema Reisen und Umwelt ab, eines nach dem anderen, und verrate die Lösung erst, wenn ich es versucht habe.' },
     { id: 'writing', name: 'Writing', max: 20, ueben: false, im: 'beim Schreiben', thema: 'wie ich einen Text gliedere' }
   ];
   // Aufgaben: o = Optionen (die erste ist richtig, die App mischt), oder t = getippte Antworten
@@ -112,7 +113,7 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
       { q: 'The Eiffel Tower ___ in 1889.', o: ['was built', 'built', 'is built'], e: 'Passiv in der Vergangenheit: was/were + 3. Form; der Turm hat nicht selbst gebaut.' },
       { q: 'English ___ in many countries.', o: ['is spoken', 'speaks', 'is speaking'], e: 'Passiv in der Gegenwart: am/is/are + 3. Form.' },
       { q: 'The letters ___ yesterday.', o: ['were sent', 'was sent', 'sent'], e: '„The letters“ ist Mehrzahl, deshalb „were“.' },
-      { q: 'A new sports hall ___ next year.', o: ['will be opened', 'will open', 'is opened'], e: 'Passiv in der Zukunft: will be + 3. Form.' },
+      { q: 'The winners ___ next week.', o: ['will be announced', 'will announce', 'are announce'], e: 'Passiv in der Zukunft: will be + 3. Form.' },
       { q: 'Our car ___ right now, so we are taking the bus.', o: ['is being repaired', 'is repaired', 'was repairing'], e: 'Was gerade passiert: am/is/are being + 3. Form.' },
       { q: 'The thief ___ by the police last night.', o: ['was caught', 'was catched', 'caught'], e: '„catch“ ist unregelmäßig: catch, caught, caught.' },
       { q: 'Rewrite in the passive: “Someone stole my bike.” → My bike ___ .', t: ['was stolen'], e: 'Vergangenheit, also was + 3. Form; steal, stole, stolen.' },
@@ -138,7 +139,7 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
       { q: 'Plastic bottles can be ___ and turned into new products.', o: ['recycled', 'wasted', 'polluted'], e: '„recycle“ heißt wiederverwerten.' },
       { q: '“Luggage” means ___.', o: ['bags and suitcases', 'a travel ticket', 'a hotel room'], e: '„luggage“ ist das Gepäck.' },
       { q: 'Which word is the opposite of “cheap”?', o: ['expensive', 'free', 'poor'], e: '„cheap“ heißt billig, das Gegenteil ist „expensive“.' },
-      { q: 'We stayed at a ___, a cheap place for young travellers with shared rooms.', o: ['youth hostel', 'campsite', 'guided tour'], e: 'Eine „youth hostel“ ist eine Jugendherberge.' },
+      { q: 'We stayed at a ___, a cheap place for young travellers with shared rooms.', o: ['youth hostel', 'campsite', 'guided tour'], e: 'Ein „youth hostel“ ist eine Jugendherberge.' },
       { q: 'Cars and factories ___ the air.', o: ['pollute', 'protect', 'prevent'], e: '„pollute“ heißt verschmutzen.' },
       { q: 'Which word fits? The place where trains stop for passengers: st______', t: ['station', 'train station', 'railway station'], e: 'Der Bahnhof heißt „station“ oder „train station“.' },
       { q: '“Sightseeing” means ___.', o: ['visiting famous places', 'sleeping late', 'watching the sky'], e: 'Beim „sightseeing“ besichtigst du Sehenswürdigkeiten.' },
@@ -155,13 +156,13 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
   var eingaben = $('eingaben');
   BEREICHE.forEach(function (b) {
     var z = document.createElement('div'); z.className = 'balken';
-    z.innerHTML = '<label for="p-' + b.id + '"></label><div class="spur" id="s-' + b.id + '"><i></i></div><input type="number" id="p-' + b.id + '" min="0" max="' + b.max + '" inputmode="numeric">';
+    z.innerHTML = '<label for="p-' + b.id + '"></label><div class="spur" id="s-' + b.id + '"><i></i></div><input type="number" id="p-' + b.id + '" min="0" max="' + b.max + '" step="0.5" inputmode="decimal">';
     z.querySelector('label').textContent = b.name + ' (von ' + b.max + ')';
     eingaben.appendChild(z);
     var feld = z.querySelector('input');
     if (daten.punkte[b.id] !== undefined && daten.punkte[b.id] !== '') feld.value = daten.punkte[b.id];
     feld.addEventListener('input', function () {
-      var v = feld.value === '' ? '' : Math.max(0, Math.min(b.max, parseInt(feld.value, 10) || 0));
+      var v = feld.value === '' ? '' : Math.max(0, Math.min(b.max, Math.round((parseFloat(feld.value) || 0) * 2) / 2));   // halbe Punkte zählen
       if (v !== '' && String(v) !== feld.value) feld.value = v;
       daten.punkte[b.id] = v; speichere(); start();
     });
@@ -169,6 +170,7 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
   $('spitzname').value = daten.spitzname;
   $('spitzname').addEventListener('input', function () { daten.spitzname = this.value.trim(); speichere(); start(); });
 
+  function komma(p) { return String(p).replace('.', ','); }
   function anteil(b) { var p = daten.punkte[b.id]; return p === '' || p === undefined ? null : p / b.max; }
   function schwaechster(nurUebbar) {
     var best = null;
@@ -181,11 +183,12 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
   }
   function start() {
     var alleDa = BEREICHE.every(function (b) { return anteil(b) !== null; });
+    var voll = alleDa && BEREICHE.every(function (b) { return anteil(b) === 1; });
     var tief = schwaechster(false), tiefUeb = schwaechster(true);
     BEREICHE.forEach(function (b) {
       var a = anteil(b), s = $('s-' + b.id);
       s.firstChild.style.width = (a === null ? 0 : Math.round(a * 100)) + '%';
-      s.className = 'spur' + (alleDa && tief && b.id === tief.id ? ' schwach' : '');
+      s.className = 'spur' + (alleDa && !voll && tief && b.id === tief.id ? ' schwach' : '');
     });
     var v = $('vorschlag'); v.textContent = '';
     if (!alleDa) {
@@ -194,11 +197,14 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
     } else {
       v.hidden = false;
       var p = document.createElement('p'), gruss = daten.spitzname ? daten.spitzname + ', am' : 'Am';
-      if (tief.ueben) p.textContent = gruss + ' meisten fehlt dir bei ' + tief.name + ' (' + daten.punkte[tief.id] + ' von ' + tief.max + '). Fang dort an.';
-      else p.textContent = gruss + ' meisten fehlt dir bei ' + tief.name + ' (' + daten.punkte[tief.id] + ' von ' + tief.max + '). Das lässt sich hier nicht üben. Von den übrigen Bereichen fehlt am meisten bei ' + tiefUeb.name + ' (' + daten.punkte[tiefUeb.id] + ' von ' + tiefUeb.max + ').';
+      if (voll) p.textContent = 'Überall volle Punkte. Such dir einen Bereich zum Wiederholen aus.';
+      else if (tief.ueben) p.textContent = gruss + ' meisten fehlt dir bei ' + tief.name + ' (' + komma(daten.punkte[tief.id]) + ' von ' + tief.max + '). Fang dort an.';
+      else p.textContent = gruss + ' meisten fehlt dir bei ' + tief.name + ' (' + komma(daten.punkte[tief.id]) + ' von ' + tief.max + '). Das lässt sich hier nicht üben. Von den übrigen Bereichen fehlt am meisten bei ' + tiefUeb.name + ' (' + komma(daten.punkte[tiefUeb.id]) + ' von ' + tiefUeb.max + ').';
       v.appendChild(p);
-      var los = document.createElement('button'); los.type = 'button'; los.className = 'knopf'; los.textContent = tiefUeb.name + ' üben';
-      los.onclick = function () { beginne(tiefUeb); }; v.appendChild(los);
+      if (!voll) {
+        var los = document.createElement('button'); los.type = 'button'; los.className = 'knopf'; los.textContent = tiefUeb.name + ' üben';
+        los.onclick = function () { beginne(tiefUeb); }; v.appendChild(los);
+      }
     }
     var liste = document.createElement('div'); liste.className = 'bereiche';
     BEREICHE.filter(function (b) { return b.ueben; }).forEach(function (b) {
@@ -206,7 +212,7 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
       k.onclick = function () { beginne(b); }; liste.appendChild(k);
     });
     var h = document.createElement('p'); h.className = 'klein'; h.style.margin = '14px 0 0';
-    h.textContent = 'Oder such dir einen Bereich aus. Listening und Writing lassen sich in dieser Datei nicht prüfen.';
+    h.textContent = (voll ? '' : 'Oder such dir einen Bereich aus. ') + 'Listening und Writing lassen sich in dieser Datei nicht prüfen.';
     v.appendChild(h); v.appendChild(liste);
   }
 
@@ -222,7 +228,27 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
     if (b.text) LESETEXT.forEach(function (absatz, k) { var p = document.createElement('p'); if (k === 0) { var s = document.createElement('strong'); s.textContent = absatz; p.appendChild(s); } else p.textContent = absatz; t.appendChild(p); });
     zeige('s-uebung'); aufgabe();
   }
-  function norm(s) { return s.toLowerCase().replace(/[’`]/g, '\'').replace(/[.!?]+$/, '').replace(/\s+/g, ' ').trim(); }
+  // Groß- und Kleinschreibung, Satzzeichen und doppelte Leerzeichen zählen nicht
+  function norm(s) { return s.toLowerCase().replace(/[’`´]/g, '\'').replace(/[.,;:!?"“”„]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  // Getippte Antwort: richtig ist die Lösung allein oder mit den Wörtern des Satzes um die Lücke,
+  // also auch der ganz ausgeschriebene Satz („My bike was stolen.“)
+  function getipptRichtig(a, eingabe) {
+    var v = norm(eingabe);
+    if (!v) return false;
+    var satz = a.q.indexOf('→') >= 0 ? a.q.slice(a.q.lastIndexOf('→') + 1) : a.q.replace(/^[^:?]*[:?]\s*/, '');
+    var teile = satz.split(/[A-Za-z]*_{3,}(?:\s*\([^)]*\))?/);
+    var davor = norm(teile[0] || '').split(' ').filter(Boolean), danach = norm(teile[1] || '').split(' ').filter(Boolean);
+    return a.t.some(function (t) {
+      var l = norm(t);
+      if (l === v) return true;
+      if (teile.length !== 2) return false;
+      // Beginnt die Lösung schon mit dem Wort vor der Lücke („we'll catch“ nach „we“), zählt es nicht doppelt
+      var letztes = davor[davor.length - 1], vorn = letztes && (l.indexOf(letztes + ' ') === 0 || l.indexOf(letztes + '\'') === 0) ? davor.slice(0, -1) : davor;
+      for (var i = 0; i <= vorn.length; i++) for (var j = 0; j <= danach.length; j++)
+        if (vorn.slice(i).concat([l], danach.slice(0, j)).join(' ') === v) return true;
+      return false;
+    });
+  }
   function aufgabe() {
     var a = U.liste[U.i]; U.versuch = 0;
     $('u-stand').textContent = 'Aufgabe ' + (U.i + 1) + ' von ' + U.liste.length;
@@ -264,9 +290,9 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
     $('u-weiter').hidden = false; $('u-weiter').focus();
   }
   $('u-eingabe').addEventListener('submit', function () {
-    var a = U.liste[U.i], v = norm($('u-feld').value);
-    if (!v || $('u-feld').disabled) return;
-    antworte(a.t.some(function (t) { return norm(t) === v; }), null);
+    var a = U.liste[U.i];
+    if (!norm($('u-feld').value) || $('u-feld').disabled) return;
+    antworte(getipptRichtig(a, $('u-feld').value), null);
   });
   $('u-weiter').onclick = function () {
     U.i++;
@@ -279,8 +305,9 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
   $('e-uebersicht').onclick = function () { zeige('s-start'); start(); };
   $('e-weiterlernen').onclick = function () {
     var b = schwaechster(true) || U.b, p = daten.punkte[b.id];
-    var punkte = p === '' || p === undefined ? '' : ' ' + p + ' von ' + b.max + ' Punkten erreicht';
-    $('e-text').textContent = 'Ich bin in der 8. Schulstufe und habe bei der Englisch-Schularbeit ' + b.im + (punkte || ' am wenigsten Punkte erreicht') + '. Erklär mir ' + b.thema + ' in drei Sätzen. Stell mir dann acht Übungssätze, einen nach dem anderen, und verrate die Lösung erst, wenn ich es versucht habe.';
+    var punkte = p === '' || p === undefined ? '' : ' ' + komma(p) + ' von ' + b.max + ' Punkten erreicht';
+    var auftrag = b.auftrag || 'Erklär mir ' + b.thema + ' in drei Sätzen. Stell mir dann acht Übungssätze, einen nach dem anderen, und verrate die Lösung erst, wenn ich es versucht habe.';
+    $('e-text').textContent = 'Ich bin in der 8. Schulstufe und habe bei der Englisch-Schularbeit ' + b.im + (punkte || ' am wenigsten Punkte erreicht') + '. ' + auftrag;
     $('e-prompt').hidden = false;
   };
   $('e-kopieren').onclick = function () {
@@ -290,7 +317,7 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, alt); else alt();
   };
   start();
-  window.__app = { daten: function () { return daten; }, AUFGABEN: AUFGABEN };
+  window.__app = { daten: function () { return daten; }, AUFGABEN: AUFGABEN, getipptRichtig: getipptRichtig };
 })();
 </script>
 </body>

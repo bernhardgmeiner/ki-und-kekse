@@ -7,7 +7,8 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:"Figtree",system-ui,sans-serif;font-size:17px;line-height:1.45;color:var(--text);background:var(--creme)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+/* Fokus: dunkler Rahmen mit gelbem Saum, sichtbar auf hellem und auf dunklem Grund */
+:focus-visible{outline:3px solid var(--text);outline-offset:2px;box-shadow:0 0 0 6px var(--gelb)!important}
 [hidden]{display:none!important}
 .huelle{max-width:1100px;margin:0 auto;padding:16px}
 h1,h2,h3{font-family:var(--pixel);font-weight:600;line-height:1.2;color:var(--gruen);margin:0}
@@ -28,8 +29,8 @@ textarea{min-height:130px;resize:vertical;line-height:1.4}
 .hinweis{padding:10px 12px;border:2px dashed var(--rand);background:var(--papier);font-size:15px}
 .warnung{padding:10px 12px;border:3px solid var(--rot);background:#fff1f0;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:40px;padding:0 12px;border:2px solid var(--gruen);border-radius:0;background:var(--papier);color:var(--gruen);font-weight:600;font-size:14.5px}
+.chips button{min-height:44px;padding:0 12px;border:2px solid var(--gruen);border-radius:0;background:var(--papier);color:var(--gruen);font-weight:600;font-size:14.5px}
 .chips button[aria-pressed="true"]{background:var(--gruen);color:var(--creme)}
-.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
-.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--gruen)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
+.check input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--gruen)}
 .meldung{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 16px;background:var(--text);color:var(--papier);font-family:var(--pixel);text-align:center;z-index:50}

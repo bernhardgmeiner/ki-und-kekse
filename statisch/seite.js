@@ -37,10 +37,18 @@
   var seitenTuer = K.tuer || 0;
   if (seitenTuer && !istOffen(seitenTuer)) html.classList.add('zu');
 
+  // „Türchen N →“ am Ende eines Türchens führt über die Startseite (#tuer-N), weil nur sie die Adressen kennt.
+  // Ist das Türchen offen, geht es sofort weiter, noch bevor die Startseite gezeichnet wird.
+  var sprung = +((location.hash.match(/^#tuer-(\d+)$/) || [])[1] || 0);
+  if (K.tueren && K.tueren[sprung - 1] && istOffen(sprung)) { location.replace(K.tueren[sprung - 1] + '/' + (K.datei || '')); return; }
+
+  // Der Statusbereich steht leer im HTML; hier wechselt nur der Text. So lesen Screenreader die Meldung vor.
+  var meldeUhr = 0;
   function melde(text) {
-    var alt = doc.querySelector('.meldung'); if (alt) alt.remove();
-    var m = doc.createElement('div'); m.className = 'meldung'; m.setAttribute('role', 'status'); m.textContent = text;
-    doc.body.appendChild(m); setTimeout(function () { m.remove(); }, 2600);
+    var m = doc.querySelector('.meldung');
+    if (!m) { m = doc.createElement('div'); m.className = 'meldung'; m.setAttribute('role', 'status'); doc.body.appendChild(m); }
+    m.textContent = text;
+    clearTimeout(meldeUhr); meldeUhr = setTimeout(function () { m.textContent = ''; }, 3200);
   }
 
   function kopiere(text) {
@@ -70,7 +78,7 @@
         el.setAttribute('aria-label', 'Türchen ' + n + ', öffnet sich am ' + n + '. Dezember');
         el.addEventListener('click', function () {
           el.classList.remove('wackelt'); void el.offsetWidth; el.classList.add('wackelt');
-          melde('Türchen ' + n + ' öffnet sich am ' + n + '. Dezember.');
+          melde('Türchen ' + n + ' öffnet sich am ' + n + '. Dezember.' + (h ? ' Heute ist Türchen ' + h + ' dran.' : ''));
         });
       }
     });
@@ -78,6 +86,21 @@
     // Türchenseite: große Tür zeigt Keks, sobald offen
     var gross = doc.querySelector('.grosse-tuer .tuer');
     if (gross && istOffen(seitenTuer)) gross.classList.add('ist-offen');
+
+    // Link zum nächsten Türchen erst zeigen, wenn es offen ist
+    var naechstes = doc.querySelector('.weiter .naechstes');
+    if (naechstes && seitenTuer && istOffen(seitenTuer + 1)) naechstes.hidden = false;
+
+    // Tabellen-Rahmen: Tastatur-Stopp und Name nur, solange die Tabelle wirklich seitlich scrollt
+    var rahmen = doc.querySelectorAll('.tabelle[tabindex]');
+    function pruefeTabellen() {
+      rahmen.forEach(function (r) {
+        var scrollt = r.scrollWidth > r.clientWidth + 1;
+        if (scrollt) { r.setAttribute('tabindex', '0'); r.setAttribute('role', 'region'); r.setAttribute('aria-label', 'Tabelle, seitlich scrollbar'); }
+        else { r.removeAttribute('tabindex'); r.removeAttribute('role'); r.removeAttribute('aria-label'); }
+      });
+    }
+    if (rahmen.length) { pruefeTabellen(); window.addEventListener('resize', pruefeTabellen); }
 
     // Teilen
     doc.querySelectorAll('[data-teilen]').forEach(function (b) {
@@ -98,7 +121,7 @@
       if (/^(gruppen-timer|quizturnier)$/.test(f.getAttribute('data-ordner'))) return;
       function passe() {
         try {
-          var h = f.contentDocument.documentElement.scrollHeight;
+          var h = f.contentDocument.body.scrollHeight; // body, nicht html: nur so schrumpft der Rahmen auch wieder
           if (h > 120) f.style.height = (h + 4) + 'px';
         } catch (e) {}
       }
@@ -133,7 +156,8 @@
         var text = b.parentNode.querySelector('pre').textContent;
         var wort = b.querySelector('span');
         kopiere(text).then(function () {
-          wort.textContent = 'Kopiert'; setTimeout(function () { wort.textContent = 'Kopieren'; }, 2000);
+          b.classList.add('ist-kopiert'); wort.textContent = 'Kopiert ✓';
+          clearTimeout(b.uhr); b.uhr = setTimeout(function () { b.classList.remove('ist-kopiert'); wort.textContent = 'Kopieren'; }, 2000);
         }, function () { melde('Kopieren hat nicht geklappt. Bitte den Text markieren.'); });
       });
     });

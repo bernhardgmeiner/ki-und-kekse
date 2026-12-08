@@ -22,7 +22,8 @@ body{margin:0;font-family:"Figtree",system-ui,sans-serif;font-size:17px;line-hei
 a{color:var(--text)}
 a:hover{color:var(--rot)}
 button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--gelb);outline-offset:3px}
+:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.pullover :focus-visible{outline-color:var(--gelb)}
 .nur-vorlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Gestricktes */
@@ -45,6 +46,7 @@ button{font:inherit;cursor:pointer}
 .kopf .datum{margin:8px 0 0;font-family:var(--pixel);font-weight:500;font-size:16px;color:var(--gelb)}
 .tueren{list-style:none;margin:0 auto;padding:22px 14px 26px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:calc(var(--m)*50)}
 @media (min-width:720px){.tueren{grid-template-columns:repeat(6,minmax(0,1fr));max-width:calc(var(--m)*78)}}
+.ohne-skript{margin:0;padding:0 24px 24px;text-align:center;font-weight:600}
 .tueren li{display:flex;align-items:center;justify-content:center;height:calc(var(--m)*12)}
 .tuer{--p:var(--m);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--m)/2);width:calc(var(--m)*10);height:calc(var(--m)*10);padding:0;border:0;border-radius:0;background:var(--creme);color:var(--gruen);text-decoration:none;box-shadow:inset 0 0 0 calc(var(--m)/2) rgba(0,0,0,.08),0 3px 0 rgba(0,0,0,.18)}
 .tuer::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--strick);background-size:var(--m) var(--m)}
@@ -78,34 +80,42 @@ a.tuer:hover{transform:translateY(-2px)}
 @media (prefers-reduced-motion:reduce){.sticker,.sticker-rand{animation:none}.sticker{transition:none}}
 
 .fuss{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;padding:32px 24px 40px;max-width:560px;margin:0 auto}
-.fuss .links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:15px;font-weight:600}
+.fuss .links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;margin:-10px 0;font-size:15px;font-weight:600}
+.fuss .links a,.fuss .recht a,.mehr .recht a,.reel-knoepfe a{display:inline-block;padding:10px 6px;min-height:44px}
 .fuss .fuer-alle{margin:0;font-size:16px;line-height:1.5;font-weight:500}
 .fuss .hinweis{margin:0;font-size:13.5px;line-height:1.5;color:var(--leise)}
-.fuss .recht{font-size:13px;color:var(--leise)}
+.fuss .recht{margin:-10px 0;font-size:13px;line-height:24px;color:var(--leise)}
 .fuss .recht a{color:inherit}
 
 .knopf{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:8px 18px;border:0;border-radius:0;background:var(--gruen);color:var(--creme);font-family:var(--pixel);font-weight:600;font-size:19px;text-decoration:none;box-shadow:0 4px 0 var(--gruen-dunkel)}
 .knopf:hover{color:var(--gelb)}
 .knopf:active{transform:translateY(2px);box-shadow:0 2px 0 var(--gruen-dunkel)}
 
-.meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 16px;background:var(--text);color:var(--papier);font-family:var(--pixel);font-size:16px;text-align:center;z-index:20}
+.meldung:empty{padding:0}
+.meldung{position:fixed;left:16px;right:16px;bottom:24px;width:fit-content;margin:0 auto;padding:10px 16px;background:var(--text);color:var(--papier);font-family:var(--pixel);font-size:16px;text-align:center;z-index:20}
 .vorschau-leiste{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;padding:6px 12px;background:var(--gelb);color:var(--text);font-size:13.5px;font-weight:600}
 .vorschau-leiste a{color:inherit}
 .vorschau-leiste select{font:inherit;font-weight:600;padding:2px 4px;border:2px solid var(--text);border-radius:0;background:var(--papier);color:var(--text)}
 
 /* Türchenseite */
-.leiste{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px 0}
-.leiste .zurueck{font-family:var(--pixel);font-size:15px;color:var(--creme);text-decoration:none;padding:6px 0}
+.leiste{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px 0}
+.leiste .zurueck{display:inline-flex;align-items:center;min-height:44px;padding:0 8px 0 0;font-family:var(--pixel);font-size:15px;color:var(--creme);text-decoration:none}
 .leiste .marke{display:flex;align-items:center;gap:8px;text-decoration:none}
 .leiste .zeichen{--z:2px}
 .leiste .schriftzug{--w:3px}
-.tuerkopf .band{margin-top:18px}
+.tuerkopf .band{margin-top:14px}
 .grosse-tuer{display:flex;justify-content:center;padding:30px 0 34px}
 .grosse-tuer .tuer{--m:10px;width:160px;height:160px;box-shadow:inset 0 0 0 5px rgba(0,0,0,.08),0 3px 0 rgba(0,0,0,.18)}
 .grosse-tuer .tuer.ist-offen .zahl{--p:6px;left:6px;top:6px}
 .grosse-tuer .tuer.ist-offen .keks{left:30px;top:30px;width:120px;height:120px}
 .grosse-tuer .tuer:not(.ist-offen) .zahl{--p:14px}
 .tuerkopf + .buendchen{height:30px}
+@media (max-width:639px){
+  .grosse-tuer{padding:20px 0 24px}
+  .grosse-tuer .tuer{--m:8px;width:128px;height:128px}
+  .grosse-tuer .tuer.ist-offen .keks{left:24px;top:24px;width:96px;height:96px}
+  .grosse-tuer .tuer:not(.ist-offen) .zahl{--p:11px}
+}
 
 .inhalt{max-width:660px;margin:0 auto;padding:26px 24px 0}
 .inhalt > * + *{margin-top:14px}
@@ -133,7 +143,9 @@ a.tuer:hover{transform:translateY(-2px)}
 .tabelle th,.tabelle td{padding:8px 10px;border:1px solid #d9cdb8;vertical-align:top}
 .tabelle.karten{overflow:visible}
 @media (max-width:639px){
-  .tabelle.karten table{min-width:0;background:none;border:0}
+  .tabelle table{min-width:0}
+  .tabelle th,.tabelle td{padding:7px 8px;-webkit-hyphens:auto;hyphens:auto}
+  .tabelle.karten table{background:none;border:0}
   .tabelle.karten thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .tabelle.karten tr{display:block;margin-top:12px;padding:10px 12px;background:var(--papier);border:2px solid var(--gruen)}
   .tabelle.karten td{display:block;padding:4px 0;border:0}
@@ -147,21 +159,28 @@ a.tuer:hover{transform:translateY(-2px)}
 .prompt .titel{font-family:var(--pixel);font-weight:600;font-size:18px;color:var(--rot)}
 .prompt pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:15.5px;line-height:1.6}
 .prompt code{font-family:inherit}
-.kopieren{align-self:flex-end;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:0;background:var(--text);color:var(--papier);font-family:var(--pixel);font-weight:600;font-size:15px}
+.prompt.beispiel{border:2px solid var(--gruen);box-shadow:none}
+.kopieren{position:sticky;bottom:12px;box-shadow:0 0 0 6px var(--papier);align-self:flex-end;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:0;background:var(--text);color:var(--papier);font-family:var(--pixel);font-weight:600;font-size:15px}
+.kopieren.ist-kopiert{background:var(--gruen)}
 .werkzeug{border:3px solid var(--gruen);background:var(--papier)}
 .werkzeug iframe{display:block;width:100%;height:620px;border:0}
 .werkzeug iframe[data-ordner="quizturnier"]{height:680px}
+@media (max-width:639px){.werkzeug iframe[data-ordner="quizturnier"]{height:1040px}}
 .werkzeug .gross{display:block;padding:10px 14px;border-top:3px solid var(--gruen);font-family:var(--pixel);font-weight:600;font-size:15px}
 .platzhalter{padding:14px 16px;border:2px dashed var(--leise);color:var(--leise);font-size:15px}
 .credit{font-size:14.5px;color:var(--leise)}
 .credit a{color:inherit}
 .inhalt .knopf{margin-top:26px}
+.weiter{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.weiter a{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border:2px solid var(--gruen);background:var(--papier);font-weight:600;line-height:1.3;text-decoration:none}
+.weiter .naechstes{justify-content:flex-end}
+.weiter [hidden]{display:none}
 .mehr{max-width:660px;margin:28px auto 0;padding:0 24px 36px}
 .mehr .rahmen{display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:3px dashed rgba(192,48,58,.33)}
 .mehr .ueber{font-size:14.5px;font-weight:600}
 .mehr .links{display:flex;flex-wrap:wrap;gap:10px}
 .mehr .links a{padding:9px 14px;font-size:14.5px;text-decoration:none;border:2px solid var(--text)}
-.mehr .recht{font-size:13px;color:var(--leise)}
+.mehr .recht{margin:-8px 0 -10px -6px;font-size:13px;line-height:24px;color:var(--leise)}
 .mehr .recht a{color:inherit}
 
 /* Sperre: Solange ein Türchen zu ist, bleibt der Text verborgen. */
@@ -180,4 +199,25 @@ html.zu .gesperrt{display:block}
 .reel-knoepfe{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
 .reel-knoepfe .knopf{width:auto;min-height:48px;padding:0 22px}
 .reel-knoepfe a{font-weight:600}
+.reel-knoepfe{margin-bottom:-6px}
+.reel-knoepfe a{margin-left:-6px}
 .reel iframe{display:block;width:100%;max-width:420px;height:735px;margin:0 auto;border:0;background:#fff}
+
+/* Druck: Text, Prompts und Tabellen ohne Pullover und Knöpfe; Linkziele stehen ausgeschrieben dabei. */
+@media print{
+  .pullover,.buendchen,.kopieren,.knopf,.weiter,.mehr .links,.mehr .ueber,.mehr .recht,.werkzeug,.reel-knoepfe,.reel-zeichen,.meldung,.vorschau-leiste{display:none!important}
+  body{background:#fff;font-size:11pt;line-height:1.45}
+  .inhalt{max-width:none;padding:0}
+  .inhalt h1{font-size:20pt}
+  .text h2{margin-top:16pt;break-after:avoid}
+  .prompt{border:1.5pt solid #000;box-shadow:none;break-inside:avoid}
+  .prompt pre{font-size:10.5pt}
+  .text blockquote,.info,.tabelle tr,.text li{break-inside:avoid}
+  .tabelle{overflow:visible}.tabelle table{min-width:0}
+  .tabelle th{background:none;color:#000;border-bottom:2pt solid #000}
+  .text a[href^="http"]::after{content:" (" attr(href) ")";font-size:8.5pt;word-break:break-all}
+  .grafik img{max-height:22cm;width:auto;max-width:100%}
+  .mehr{max-width:none;margin-top:12pt;padding:0}
+  .mehr .rahmen::after{content:"advent.bernhardgmeiner.com";font-size:9pt}
+  @page{margin:16mm}
+}

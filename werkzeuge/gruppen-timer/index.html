@@ -15,13 +15,14 @@ html,body{height:100%}
 body{margin:0;display:flex;flex-direction:column;font-family:"Figtree",system-ui,sans-serif;font-size:17px;line-height:1.4;color:var(--text);background:var(--creme)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px;box-shadow:0 0 0 6px var(--gelb)!important}
 .reiter{display:flex;gap:6px;padding:10px 10px 0;background:var(--gruen)}
 .reiter button{flex:1;min-height:48px;border:0;border-radius:0;background:var(--dunkel);color:var(--creme);font-family:var(--pixel);font-weight:600;font-size:19px}
 .reiter button[aria-selected="true"]{background:var(--creme);color:var(--gruen)}
 .reiter .voll{flex:none;width:48px;padding:0;display:flex;align-items:center;justify-content:center}
 main{flex:1;min-height:0;overflow:auto}
-section{padding:16px;max-width:1400px;margin:0 auto}
+section{padding:16px}
+.eingabe{max-width:1400px;margin:0 auto}
 section[hidden]{display:none}
 label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
 textarea,input[type=text],input[type=number],select{width:100%;padding:10px 12px;border:2px solid var(--gruen);border-radius:0;background:var(--papier)}
@@ -32,11 +33,12 @@ textarea{min-height:150px;resize:vertical}
 .haupt:active{transform:translateY(2px);box-shadow:0 2px 0 var(--dunkel)}
 .neben{min-height:44px;padding:0 14px;border:2px solid var(--text);border-radius:0;background:transparent;font-weight:600;font-size:15px}
 .klein{margin:6px 0 0;font-size:14px;color:#5f5348}
+.klein.fehler{font-size:15px;font-weight:600;color:var(--rot)}
 .eingabe.zu{display:none}
-.karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:16px}
-.karte{background:var(--papier);border:3px solid var(--gruen);padding:12px 16px 16px}
+.karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(240px,17vw)),1fr));gap:14px}
+.karte{min-width:0;background:var(--papier);border:3px solid var(--gruen);padding:12px 16px 16px}
 .karte h2{margin:0 0 6px;font-family:var(--pixel);font-weight:600;font-size:clamp(18px,2vw,26px);color:var(--rot)}
-.karte ul{margin:0;padding:0;list-style:none;font-size:clamp(22px,2.6vw,40px);font-weight:600;line-height:1.25}
+.karte ul{margin:0;padding:0;list-style:none;font-size:var(--gs,clamp(20px,2.1vw,40px));font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .leiste{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 /* Timer */
 #timer.laeuft{position:relative}
@@ -44,8 +46,8 @@ textarea{min-height:150px;resize:vertical}
 .buehne.an{display:flex}
 .buehne.letzte{background:var(--orange);color:var(--text)}
 .buehne.aus{background:var(--rot);color:var(--creme)}
-.auftrag{margin:0;font-size:clamp(24px,5vw,72px);font-weight:700;line-height:1.15;max-width:22em;overflow-wrap:anywhere}
-.uhr{font-family:var(--pixel);font-weight:600;font-size:clamp(84px,24vw,360px);line-height:1;font-variant-numeric:tabular-nums}
+.auftrag{margin:0;font-size:clamp(22px,min(5vw,6.5vh),72px);font-weight:700;line-height:1.15;max-width:22em;overflow-wrap:anywhere}
+.uhr{font-family:"Figtree",system-ui,sans-serif;font-weight:800;font-size:clamp(84px,min(24vw,36vh),360px);line-height:1;font-variant-numeric:tabular-nums}
 .buehne .leiste{justify-content:center;margin-top:0}
 .buehne .neben{border-color:currentColor;color:inherit}
 </style>
@@ -61,7 +63,7 @@ textarea{min-height:150px;resize:vertical}
 <div class="eingabe" id="g-eingabe">
 <label for="namen">Namen, einer pro Zeile</label>
 <textarea id="namen" spellcheck="false" autocomplete="off"></textarea>
-<p class="klein" id="anzahl">0 Namen</p>
+<p class="klein" id="anzahl" aria-live="polite">0 Namen</p>
 <div class="zeile">
 <div><label for="groesse">Gruppengröße</label>
 <select id="groesse"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
@@ -79,16 +81,17 @@ textarea{min-height:150px;resize:vertical}
 </div>
 </section>
 <section id="timer" role="tabpanel" aria-labelledby="r-timer" hidden>
-<div class="eingabe" id="t-eingabe">
+<form class="eingabe" id="t-eingabe" novalidate onsubmit="return false">
 <label for="auftrag">Arbeitsauftrag</label>
 <input type="text" id="auftrag" autocomplete="off">
 <div class="zeile">
 <div><label for="minuten">Minuten</label>
 <input type="number" id="minuten" min="1" max="180" value="10" inputmode="numeric"></div>
-<button type="button" class="haupt" id="start">Timer starten</button>
+<button type="submit" class="haupt" id="start">Timer starten</button>
 </div>
+<p class="klein fehler" id="t-meldung" aria-live="polite" hidden></p>
 <p class="klein">In der letzten Minute wird die Anzeige orange, am Ende ertönt ein Gong.</p>
-</div>
+</form>
 <div class="buehne" id="buehne">
 <p class="auftrag" id="auftrag-gross"></p>
 <div class="uhr" id="uhr" role="timer" aria-live="off">10:00</div>
@@ -111,8 +114,8 @@ textarea{min-height:150px;resize:vertical}
       $(k).hidden = k !== name;
     });
   }
-  reiter.gruppen.onclick = function () { zeig('gruppen'); };
-  reiter.timer.onclick = function () { zeig('timer'); };
+  reiter.gruppen.onclick = function () { zeig('gruppen'); passeKarten(); };
+  reiter.timer.onclick = function () { zeig('timer'); passeTimer(); };
   $('voll').onclick = function () {
     try {
       if (document.fullscreenElement) document.exitFullscreen();
@@ -122,9 +125,16 @@ textarea{min-height:150px;resize:vertical}
 
   // ---------- Gruppen ----------
   function namen() {
-    return $('namen').value.split('\n').map(function (n) { return n.trim(); }).filter(Boolean);
+    var putz = function (n) { return n.replace(/\s+/g, ' ').trim(); };
+    var zeilen = $('namen').value.split(/\r?\n/).filter(function (n) { return n.trim(); });
+    // Eine einzige Zeile mit Tabulatoren, Strichpunkten oder Kommas ist eine Liste (etwa eine Excel-Zeile)
+    if (zeilen.length === 1) {
+      var z = zeilen[0], trenner = z.indexOf('\t') >= 0 ? '\t' : z.indexOf(';') >= 0 ? ';' : ',';
+      zeilen = z.split(trenner);
+    }
+    return zeilen.map(putz).filter(Boolean);
   }
-  function zaehle() { var n = namen().length; $('anzahl').textContent = n + (n === 1 ? ' Name' : ' Namen'); }
+  function zaehle() { var n = namen().length, el = $('anzahl'); el.textContent = n + (n === 1 ? ' Name' : ' Namen'); el.className = 'klein'; }
   $('namen').addEventListener('input', zaehle);
 
   // Zufall aus dem Browser (crypto), gleich verteilt
@@ -138,13 +148,32 @@ textarea{min-height:150px;resize:vertical}
     for (var i = a.length - 1; i > 0; i--) { var j = zufall(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
+  // Wie viele Gruppen? Wer übrig bleibt, kommt in eine bestehende Gruppe, solange keine Gruppe
+  // dadurch um mehr als eine Person von der gewählten Größe abweicht; sonst gibt es eine Gruppe mehr.
+  function gruppenzahl(n, g) {
+    var k = Math.floor(n / g);
+    if (k < 1) return 1;
+    var abw = function (a) { return Math.max(Math.abs(Math.ceil(n / a) - g), Math.abs(Math.floor(n / a) - g)); };
+    if (abw(k) <= 1) return k;
+    return abw(k + 1) <= abw(k) ? k + 1 : k;
+  }
+  // Am breiten Bildschirm die Schrift so weit verkleinern, dass alle Gruppen ohne Scrollen sichtbar sind
+  function passeKarten() {
+    var karten = $('karten'), main = document.querySelector('main'), ul = karten.querySelector('ul');
+    karten.style.removeProperty('--gs');
+    if (!ul || $('ergebnis').hidden || $('gruppen').hidden || window.innerWidth < 900) return;
+    var px = Math.floor(parseFloat(getComputedStyle(ul).fontSize));
+    while (main.scrollHeight > main.clientHeight + 1 && px > 20) { px--; karten.style.setProperty('--gs', px + 'px'); }
+  }
   function lose() {
     var alle = mische(namen()), g = +$('groesse').value;
-    if (alle.length < 2) { $('namen').focus(); return; }
-    var anzahl = Math.max(1, Math.floor(alle.length / g)), gruppen = [];
-    for (var i = 0; i < anzahl; i++) gruppen.push(alle.slice(i * g, i * g + g));
-    // Wer übrig bleibt, kommt der Reihe nach in eine bestehende Gruppe
-    alle.slice(anzahl * g).forEach(function (n, i) { gruppen[i % anzahl].push(n); });
+    if (alle.length < 2) {
+      var el = $('anzahl'); el.textContent = 'Trag mindestens zwei Namen ein, einen pro Zeile.'; el.className = 'klein fehler';
+      $('g-eingabe').classList.remove('zu'); $('ergebnis').hidden = true; $('namen').focus(); return;
+    }
+    var anzahl = gruppenzahl(alle.length, g), gruppen = [];
+    for (var i = 0; i < anzahl; i++) gruppen.push([]);
+    alle.forEach(function (n, i) { gruppen[i % anzahl].push(n); });
     var karten = $('karten'); karten.textContent = '';
     gruppen.forEach(function (gr, i) {
       var k = document.createElement('div'); k.className = 'karte';
@@ -154,6 +183,7 @@ textarea{min-height:150px;resize:vertical}
       k.appendChild(ul); karten.appendChild(k);
     });
     $('g-eingabe').classList.add('zu'); $('ergebnis').hidden = false;
+    passeKarten();
   }
   $('losen').onclick = lose;
   $('nochmal').onclick = lose;
@@ -186,22 +216,39 @@ textarea{min-height:150px;resize:vertical}
       });
     } catch (e) {}
   }
-  $('start').onclick = function () {
-    var m = Math.min(180, Math.max(1, parseInt($('minuten').value, 10) || 10));
+  // Langer Auftrag: erst den Auftrag, dann die Uhr verkleinern, bis beides ohne Scrollen sichtbar ist
+  function passeTimer() {
+    var main = document.querySelector('main'), a = $('auftrag-gross'), u = $('uhr');
+    a.style.fontSize = ''; u.style.fontSize = '';
+    if (!$('buehne').classList.contains('an') || $('timer').hidden) return;
+    var pa = parseFloat(getComputedStyle(a).fontSize), pu = parseFloat(getComputedStyle(u).fontSize);
+    while (main.scrollHeight > main.clientHeight + 1 && pa > 16) { pa -= 1; a.style.fontSize = pa + 'px'; }
+    while (main.scrollHeight > main.clientHeight + 1 && pu > 84) { pu -= 4; u.style.fontSize = pu + 'px'; }
+  }
+  function meldeTimer(t) { var el = $('t-meldung'); el.textContent = t; el.hidden = !t; }
+  $('minuten').addEventListener('input', function () { meldeTimer(''); });
+  $('t-eingabe').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var roh = $('minuten').value.trim(), m = /^\d+$/.test(roh) ? parseInt(roh, 10) : 0;
+    if (m < 1 || m > 180) { meldeTimer('Gib eine ganze Zahl von 1 bis 180 ein.'); $('minuten').focus(); return; }
+    meldeTimer('');
     // Der Ton braucht einen Klick, damit der Browser ihn später abspielen darf
     try { ton = ton || new (window.AudioContext || window.webkitAudioContext)(); ton.resume(); } catch (e) {}
     $('auftrag-gross').textContent = $('auftrag').value.trim();
     rest = m * 60000;
     $('t-eingabe').classList.add('zu'); $('buehne').className = 'buehne an';
     $('pause').hidden = false; $('pause').textContent = 'Pause';
-    lauf();
-  };
+    lauf(); passeTimer();
+  });
   $('pause').onclick = function () {
     if (takt) { halt(); this.textContent = 'Weiter'; } else { lauf(); this.textContent = 'Pause'; }
   };
   $('stopp').onclick = function () {
     halt(); $('buehne').className = 'buehne'; $('t-eingabe').classList.remove('zu');
   };
+  window.addEventListener('resize', function () { passeKarten(); passeTimer(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { passeKarten(); passeTimer(); });
+  window.__gruppen = { namen: namen, gruppenzahl: gruppenzahl };   // für Tests
 })();
 </script>
 </body>

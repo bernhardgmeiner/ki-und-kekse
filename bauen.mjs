@@ -73,20 +73,37 @@ function zuHtml(md, tiefe, t = {}) {
   }
   const karten = t.karten === 'ja';
   const r = new marked.Renderer();
-  r.code = ({ text, lang }) => `<div class="prompt">${lang === 'prompt' ? '<div class="titel">Prompt zum Kopieren</div>' : ''}<pre>${esc(text)}</pre><button type="button" class="kopieren">${KOPIER_ICON}<span>Kopieren</span></button></div>\n`;
+  // ```beispiel kennzeichnet ein ausgefülltes Beispiel (grüner, durchgezogener Rahmen statt rot gestrichelt)
+  r.code = ({ text, lang }) => `<div class="prompt${lang === 'beispiel' ? ' beispiel' : ''}">${lang === 'prompt' ? '<div class="titel">Prompt zum Kopieren</div>' : ''}<pre>${esc(text)}</pre><button type="button" class="kopieren">${KOPIER_ICON}<span aria-live="polite">Kopieren</span></button></div>\n`;
   r.table = function (token) {
     const zelle = (c, tag) => `<${tag}>${this.parser.parseInline(c.tokens)}</${tag}>`;
+    ohneVerweis++;
     const kopf = `<tr>${token.header.map((c) => zelle(c, 'th')).join('')}</tr>`;
+    ohneVerweis--;
     const etikett = token.header.map((c) => esc(c.text.replace(/[*_`]/g, '')));
     const zeilen = token.rows.map((z) => `<tr>${z.map((c, i) => (karten && etikett[i] ? zelle(c, 'td').replace('<td>', `<td data-etikett="${etikett[i]}">`) : zelle(c, 'td'))).join('')}</tr>`).join('');
-    return `<div class="tabelle${karten ? ' karten' : ''}"${karten ? '' : ' tabindex="0"'}><table><thead>${kopf}</thead><tbody>${zeilen}</tbody></table></div>\n`;
+    return `<div class="tabelle${karten ? ' karten' : ''}"${karten ? '' : ' tabindex="0" role="region" aria-label="Tabelle, seitlich scrollbar"'}><table><thead>${kopf}</thead><tbody>${zeilen}</tbody></table></div>\n`;
+  };
+  // „Türchen N“ im Fließtext wird zum Link, wenn N kleiner ist als die Nummer dieses Türchens (dann ist das Ziel
+  // sicher offen). Nicht in Überschriften, Tabellenköpfen und vorhandenen Links; Prompt-Boxen und Code laufen
+  // nicht über r.text und bleiben reiner Text.
+  let ohneVerweis = 0;
+  const ohne = (f) => { ohneVerweis++; try { return f(); } finally { ohneVerweis--; } };
+  const textStandard = r.text;
+  r.text = function (token) {
+    const fertig = textStandard.call(this, token);
+    if (token.tokens || ohneVerweis || !t.n) return fertig;
+    return fertig.replace(/Türchen(\s|&nbsp;|\u00a0)(\d{1,2})(?!\d)/g, (alles, _l, zahl) => {
+      const n = +zahl;
+      return n >= 1 && n < t.n ? `<a href="${tiefe}${tueren[n - 1].adresse}/${DATEI}">${alles}</a>` : alles;
+    });
   };
   r.link = function ({ href, tokens }) {
     const aussen = /^https?:/.test(href);
-    return `<a href="${esc(href)}"${aussen ? ' target="_blank" rel="noopener"' : ''}>${this.parser.parseInline(tokens)}</a>`;
+    return `<a href="${esc(href)}"${aussen ? ' target="_blank" rel="noopener"' : ''}>${ohne(() => this.parser.parseInline(tokens))}</a>`;
   };
   r.heading = function ({ tokens, depth }) {
-    return `<h${Math.max(2, depth)}>${this.parser.parseInline(tokens)}</h${Math.max(2, depth)}>\n`;
+    return `<h${Math.max(2, depth)}>${ohne(() => this.parser.parseInline(tokens))}</h${Math.max(2, depth)}>\n`;
   };
   let html = marked.parse(md, { renderer: r, gfm: true });
   // {{werkzeug: ordner | Beschriftung}} bettet ein Mini-Tool aus werkzeuge/ ein
@@ -124,6 +141,9 @@ const inline = (md) => marked.parseInline(md || '', { gfm: true }).replace(/<a h
 const zahl = (n) => `<span class="zahl z${n}" style="--zb:${n > 9 ? 7 : 3}"></span><span class="nur-vorlesen">${n}</span>`;
 const marke = `<span class="px strick zeichen" aria-hidden="true"></span><span class="px strick schriftzug" aria-hidden="true"></span><span class="nur-vorlesen">KI &amp; Kekse</span>`;
 
+// Leerer Statusbereich für Meldungen: steht von Anfang an im DOM, damit Screenreader den Text vorlesen
+const MELDUNG = '<div class="meldung" role="status"></div>';
+
 function kopfbereich({ titel, beschreibung, url, bild, tiefe, tuer = 0, startseite = false }) {
   const kk = { code: E.vorschauCode, zaehler: E.goatcounter || '', datei: DATEI };
   if (VORSCHAU_BAU) kk.immer = true;
@@ -152,11 +172,13 @@ function kopfbereich({ titel, beschreibung, url, bild, tiefe, tuer = 0, startsei
 <link rel="icon" href="${tiefe}favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="${tiefe}apple-touch-icon.png">
 <link rel="preload" href="${tiefe}statisch/schrift/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${tiefe}statisch/schrift/pixelify.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${tiefe}statisch/stil.css${V}">
 <script>window.KK=${JSON.stringify(kk)};</script>
 <script src="${tiefe}statisch/seite.js${V}"></script>
 </head>
 <body>
+${MELDUNG}
 `;
 }
 
@@ -188,6 +210,7 @@ ${sticker}
 <ol class="tueren">
 ${liste}
 </ol>
+<noscript><p class="ohne-skript">Die Türchen öffnen sich nur mit JavaScript.</p></noscript>
 </main>
 </div>
 <div class="buendchen" aria-hidden="true"></div>
@@ -201,6 +224,16 @@ ${liste}
 </body>
 </html>
 `;
+}
+
+// Wege am Ende eines Türchens. Das nächste Türchen steht ohne Titel und ohne Adresse im HTML (sonst wäre es
+// vor dem Öffnen im Quelltext zu lesen): Der Link führt über die Startseite, die kennt die Adressen ohnehin
+// und leitet weiter, sobald das Türchen offen ist (seite.js, „#tuer-N“). seite.js blendet ihn erst dann ein.
+function weiter(t) {
+  const vor = t.n > 1 ? tueren[t.n - 2] : null;
+  return `<nav class="weiter" aria-label="Weitere Türchen">
+${vor ? `<a class="voriges" href="../${vor.adresse}/${DATEI}"><span aria-hidden="true">←</span><span>Türchen ${vor.n}: ${esc(vor.titel)}</span></a>\n` : ''}<a class="alle" href="../${DATEI}">Alle Türchen</a>
+${t.n < 24 ? `<a class="naechstes" hidden href="../${DATEI}#tuer-${t.n + 1}"><span>Türchen ${t.n + 1}</span><span aria-hidden="true">→</span></a>\n` : ''}</nav>`;
 }
 
 function tuerseite(t) {
@@ -220,7 +253,7 @@ function tuerseite(t) {
 <div class="buendchen" aria-hidden="true"></div>
 <main>
 <div class="gesperrt">
-<p>Türchen ${t.n} ist noch zu. Es öffnet sich am ${tag}, ${t.n}. Dezember, um Mitternacht.</p>
+<p>Türchen ${t.n} ist noch zu. Es öffnet sich am ${tag}, ${t.n}. Dezember, um 0 Uhr.</p>
 <a class="knopf" href="../${DATEI}">Zu den offenen Türchen</a>
 </div>
 <article class="inhalt">
@@ -233,6 +266,7 @@ ${zuHtml(t.text, '../', t)}
 </div>
 ${t.credit ? `<p class="credit">${inline(t.credit)}</p>` : ''}
 <button type="button" class="knopf" data-teilen data-url="${url}" data-titel="${esc(t.titel)}" data-text="${esc(beschreibung)}">${TEIL_ICON}Türchen teilen</button>
+${weiter(t)}
 </article>
 </main>
 <footer class="mehr"><div class="rahmen">

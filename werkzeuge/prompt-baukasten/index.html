@@ -104,44 +104,64 @@ legend{padding:0;margin-bottom:6px;font-weight:600;font-size:15px}
   // Beispiele nach der GRG-23-Seite; Französisch wie im Türchen
   var BEISPIELE = [
     { n: 'Französisch', fach: 'Französisch', stufe: '1. Lernjahr', thema: 'En ville', form: 'zuordnen', ort: 'am Handy', minuten: 2, anzahl: 8, rueck: 'sofort nach jeder Aufgabe', sprache: 'Deutsch',
-      inhalt: 'la gare – der Bahnhof\nla poste – die Post\nle marché – der Markt\nla pharmacie – die Apotheke\nle musée – das Museum\nla mairie – das Rathaus\nl\'école – die Schule\nle pont – die Brücke' },
+      inhalt: 'la gare – der Bahnhof\nla poste – die Post\nle marché – der Markt\nla pharmacie – die Apotheke\nle musée – das Museum\nla mairie – das Rathaus\nl\'école (f.) – die Schule\nle pont – die Brücke' },
     { n: 'Englisch', fach: 'Englisch', stufe: '6. Schulstufe', thema: 'Irregular verbs – Past Simple', form: 'quiz', sprache: 'Englisch' },
     { n: 'Deutsch', fach: 'Deutsch', stufe: '5. Schulstufe', thema: 'Wortarten: Nomen, Verb, Adjektiv', form: 'sortieren' },
     { n: 'Mathematik', fach: 'Mathematik', stufe: '6. Schulstufe', thema: 'Brüche kürzen und erweitern', form: 'rechnen' },
     { n: 'Geographie', fach: 'Geographie und wirtschaftliche Bildung', stufe: 'Unterstufe', thema: 'Hauptstädte Europas', form: 'zuordnen' },
-    { n: 'Geschichte', fach: 'Geschichte', stufe: 'Unterstufe', thema: 'Ereignisse der Stunde in die richtige Reihenfolge bringen', form: 'reihe' },
+    { n: 'Geschichte', fach: 'Geschichte', stufe: 'Unterstufe', thema: 'Französische Revolution: Ereignisse 1789 bis 1799', form: 'reihe' },
     { n: 'Biologie', fach: 'Biologie', stufe: 'Unterstufe', thema: 'Organe und ihre Aufgaben', form: 'zuordnen' }
   ];
   function wert(id, ersatz) { var v = $(id).value.trim(); return v || ersatz; }
   function radio(name) { return document.querySelector('input[name="' + name + '"]:checked').value; }
+  // Zahl aus einem Feld, auf den erlaubten Bereich begrenzt
+  function zahl(id, min, max, ersatz) {
+    var v = Math.round(parseFloat($(id).value.replace(',', '.')));
+    return isNaN(v) ? ersatz : Math.min(max, Math.max(min, v));
+  }
+  var HINWEIS_LEER = ' Bleibt das Feld leer, lässt der Prompt die KI zuerst Aufgaben vorschlagen, die du prüfst.';
   function baue() {
-    var f = FORMEN[$('form-wahl').value], inhalt = $('inhalt').value.trim(), schwer = $('schwer').checked;
-    var anzahl = wert('anzahl', '10'), p = [];
-    p.push('Bau ein Lernspiel als eine einzige HTML-Datei mit integriertem CSS und JavaScript.');
+    var art = $('form-wahl').value, f = FORMEN[art], inhalt = $('inhalt').value.trim();
+    var anzahl = zahl('anzahl', 1, 100, 10), minuten = zahl('minuten', 1, 45, 5), p = [];
+    // „Reihenfolge meiner Liste“ gibt es nur, wenn eine Liste da ist; sonst steigt die Schwierigkeit ohne Liste
+    var folge = !$('schwer').checked ? 'in zufälliger Reihenfolge'
+      : inhalt && !f.erzeugt ? 'in der Reihenfolge meiner Liste; die leichten Aufgaben stehen oben, die Schwierigkeit steigt'
+      : 'mit steigender Schwierigkeit';
+    p.push('Bau ein Lernspiel als eine einzige HTML-Datei.');
     p.push('');
-    p.push('Rahmen: ' + wert('fach', '[Fach]') + ', ' + wert('stufe', '[Schulstufe]') + ', Thema ' + wert('thema', '[Thema]') + '. Gespielt wird ' + radio('ort') + ', eine Runde dauert etwa ' + wert('minuten', '5') + ' Minuten; reichen die Inhalte dafür nicht, gibt es mehrere Durchgänge mit denselben Inhalten. Sprache der App: ' + wert('sprache', 'Deutsch') + '.');
+    p.push('Rahmen: ' + wert('fach', '[Fach]') + ', ' + wert('stufe', '[Schulstufe/Klasse]') + ', Thema ' + wert('thema', '[Thema]') + '. Gespielt wird ' + radio('ort') + ', eine Runde dauert etwa ' + minuten + (minuten === 1 ? ' Minute' : ' Minuten') + '; reichen die Inhalte dafür nicht, gibt es mehrere Durchgänge mit denselben Inhalten. Sprache der App: ' + wert('sprache', 'Deutsch') + '.');
     p.push('Spielform: ' + f.name + '. ' + f.ablauf);
-    p.push('Ablauf: ' + anzahl + ' Aufgaben ' + (schwer ? 'in der Reihenfolge meiner Liste; die leichten Aufgaben stehen oben, die Schwierigkeit steigt' : 'in zufälliger Reihenfolge') + '. Rückmeldung ' + radio('rueck') + '. Am Schluss eine Übersicht: richtig beim ersten Versuch, richtig beim zweiten, noch offen.');
+    p.push('Ablauf: ' + anzahl + (anzahl === 1 ? ' Aufgabe ' : ' Aufgaben ') + folge + '. Rückmeldung ' + radio('rueck') + '.' + (art === 'memory' ? '' : ' Pro Aufgabe zwei Versuche; die Lösung erscheint erst danach.') + ' Am Schluss eine Übersicht: richtig beim ersten Versuch, richtig beim zweiten, noch offen.');
     if (f.erzeugt) {
-      p.push('Inhalte: Das Spiel erzeugt die Aufgaben selbst nach Zufall' + (inhalt ? ', nach diesen Vorgaben:\n' + inhalt : '.') + ' Zeig mir zuerst fünf Beispielaufgaben mit Rechenweg, bevor du baust. Ich prüfe sie.');
+      p.push('Inhalte: Das Spiel erzeugt die Aufgaben selbst nach Zufall' + (inhalt ? ', nach diesen Vorgaben:\n' + inhalt + '\n' : '. ') + 'Zeig mir zuerst fünf Beispielaufgaben mit Rechenweg, bevor du baust. Ich prüfe sie.');
+    } else if (inhalt && art === 'quiz') {
+      p.push('Inhalte: Verwende ausschließlich diese Fragen und Lösungen. Falsche Antworten und Erklärungen, die in meiner Liste fehlen, ergänzt du und zeigst sie mir, bevor du baust:\n' + inhalt);
+    } else if (inhalt && art === 'wahr') {
+      p.push('Inhalte: Verwende ausschließlich diese Aussagen und Lösungen. Erklärungen, die in meiner Liste fehlen, ergänzt du und zeigst sie mir, bevor du baust:\n' + inhalt);
     } else if (inhalt) {
       p.push('Inhalte: Verwende ausschließlich diese Inhalte und erfinde keine dazu:\n' + inhalt);
     } else {
-      p.push('Inhalte: Schlag mir ' + anzahl + ' Aufgaben vor, die zu Schulstufe und Thema passen, und zeig sie mir als Liste, bevor du baust. Ich prüfe sie zuerst.');
+      p.push('Inhalte: Schlag mir ' + (anzahl === 1 ? 'eine Aufgabe vor, die zu Schulstufe und Thema passt, und zeig sie mir' : anzahl + ' Aufgaben vor, die zu Schulstufe und Thema passen, und zeig sie mir als Liste') + ', bevor du baust. Ich prüfe sie zuerst.');
     }
-    p.push('Regeln: keine Namen abfragen, nichts speichern oder verschicken, große Schrift, mit Tastatur und Touch bedienbar.');
+    p.push('Regeln: keine Namen abfragen, nichts speichern, verschicken oder nachladen, große Schrift, mit Tastatur und Touch bedienbar.');
     p.push('');
     p.push($('rueckfragen').checked ? 'Stell mir zuerst bis zu drei Rückfragen, falls etwas unklar ist. Bau dann einen Prototyp.' : 'Bau dann einen Prototyp.');
     $('prompt').textContent = p.join('\n');
     var rechnen = !!f.erzeugt;
     $('inhalt-label').textContent = rechnen ? 'Vorgaben für die Aufgaben (Zahlenbereich, Aufgabentypen)' : 'Deine Inhalte (Fragen, Begriffe, Vokabeln)';
-    $('inhalt-hinweis').textContent = rechnen ? 'Der Rechentrainer erzeugt die Aufgaben selbst; hier beschreibst du, welche.' : 'Ein Eintrag pro Zeile. Bleibt das Feld leer, lässt der Prompt die KI zuerst Aufgaben vorschlagen, die du prüfst.';
+    $('inhalt-hinweis').textContent = rechnen ? 'Der Rechentrainer erzeugt die Aufgaben selbst; hier beschreibst du, welche.'
+      : art === 'quiz' ? 'Pro Zeile eine Frage mit der richtigen Antwort.' + HINWEIS_LEER
+      : art === 'wahr' ? 'Pro Zeile eine Aussage, dazu „stimmt“ oder „stimmt nicht“.' + HINWEIS_LEER
+      : 'Ein Eintrag pro Zeile.' + HINWEIS_LEER;
   }
   function setze(name, v) { document.querySelectorAll('input[name="' + name + '"]').forEach(function (r) { r.checked = r.value === v; }); }
   function beispiel(k) {
     var b = BEISPIELE[k];
     $('fach').value = b.fach; $('stufe').value = b.stufe; $('thema').value = b.thema; $('form-wahl').value = b.form;
-    $('sprache').value = b.sprache || 'Deutsch'; $('inhalt').value = b.inhalt || '';
+    $('sprache').value = b.sprache || 'Deutsch';
+    // Eigene Inhalte bleiben stehen; ersetzt wird nur ein leeres Feld oder der Text eines Beispiels
+    var jetzt = $('inhalt').value, eigen = jetzt.trim() && !BEISPIELE.some(function (x) { return (x.inhalt || '') === jetzt; });
+    if (!eigen) $('inhalt').value = b.inhalt || '';
     $('minuten').value = b.minuten || 5; $('anzahl').value = b.anzahl || 10;
     setze('ort', b.ort || 'am Handy'); setze('rueck', b.rueck || 'sofort nach jeder Aufgabe');
     Array.prototype.forEach.call($('beispiele').children, function (x, j) { x.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
@@ -155,7 +175,12 @@ legend{padding:0;margin-bottom:6px;font-weight:600;font-size:15px}
     Array.prototype.forEach.call($('beispiele').children, function (x) { x.setAttribute('aria-pressed', 'false'); });
     baue();
   });
-  $('form').addEventListener('change', baue);
+  $('form').addEventListener('change', function (e) {
+    // Anzahl und Minuten beim Verlassen des Felds auf den erlaubten Bereich setzen, damit Feld und Prompt übereinstimmen
+    if (e.target.id === 'anzahl') e.target.value = zahl('anzahl', 1, 100, 10);
+    if (e.target.id === 'minuten') e.target.value = zahl('minuten', 1, 45, 5);
+    baue();
+  });
   function melde(t) { var m = document.createElement('div'); m.className = 'meldung'; m.setAttribute('role', 'status'); m.textContent = t; document.body.appendChild(m); setTimeout(function () { m.remove(); }, 2200); }
   $('kopieren').onclick = function () {
     var text = $('prompt').textContent, knopf = this;

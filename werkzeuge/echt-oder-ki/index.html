@@ -36,17 +36,24 @@ body{background:var(--papier)}
 .kachel button.bild img{display:block;width:100%;height:100%;object-fit:cover}
 .kachel .unten{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px}
 .kachel .nr{font-weight:800;font-size:17px}
-.kachel .neben{min-height:40px;padding:0 10px;font-size:14px}
+.kachel .neben{min-height:44px;padding:0 10px;font-size:14px}
 .kachel .marke{font-family:var(--pixel);font-weight:600;font-size:18px;color:var(--ok)}
 .kachel.ki .marke{color:var(--rot)}
 .summe{margin-top:12px;font-weight:600}
+.nachweis{margin:8px 0 0;padding-left:0;list-style:none;font-size:14px;color:var(--leise)}
+.nachweis li + li{margin-top:4px}
+.nachweis a{color:inherit}
 /* Vollbild am Beamer */
 html.vollbild body{background:#1f2e25;color:var(--creme)}
 html.vollbild .huelle{max-width:none;height:100vh;display:flex;flex-direction:column;padding:12px 18px}
 html.vollbild .zaehler{color:var(--creme)}
 html.vollbild .voll{border-color:var(--creme);color:var(--creme)}
+html.vollbild #einzeln{flex:1;min-height:0;display:flex;flex-direction:column}
 html.vollbild .buehne{flex:1;min-height:0;aspect-ratio:auto;max-height:none}
-html.vollbild .aufloesung{position:fixed;left:18px;right:18px;bottom:84px;max-width:900px;margin:0 auto;color:var(--text);box-shadow:0 6px 0 rgba(0,0,0,.35)}
+html.vollbild .buehne img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none}
+html.vollbild .aufloesung{position:fixed;left:18px;right:18px;bottom:84px;max-width:1400px;margin:0 auto;font-size:clamp(17px,1.6vw,30px);color:var(--text);box-shadow:0 6px 0 rgba(0,0,0,.35)}
+html.vollbild .quelle{font-size:max(14px,.62em)}
+html.vollbild .nachweis{color:var(--creme)}
 html.vollbild .hinweis{display:none}
 @media (max-width:420px){.leiste .knopf{font-size:16px}}
 </style>
@@ -73,7 +80,7 @@ html.vollbild .hinweis{display:none}
     <button type="button" class="knopf gelb" id="aufloesen">Auflösen</button>
     <button type="button" class="knopf" id="weiter">Weiter ›</button>
   </div>
-  <p class="hinweis klein" style="margin-top:12px">Pfeiltasten blättern, die Taste A löst auf. Die Auflösung erscheint erst, wenn du tippst. Für den Ablauf im Türchen (erst am Ende auflösen) blätterst du einfach weiter und deckst im Überblick auf.</p>
+  <p class="hinweis klein" style="margin-top:12px">Pfeiltasten blättern, die Taste A löst auf. Die Auflösung erscheint erst auf Knopfdruck. Für den Ablauf im Türchen (erst am Ende auflösen) blätterst du weiter und deckst im Überblick auf.</p>
 </section>
 
 <section id="ueberblick" aria-label="Überblick über alle zwölf Bilder" hidden>
@@ -86,6 +93,7 @@ html.vollbild .hinweis{display:none}
   </div>
   <div class="raster12" id="raster"></div>
   <p class="summe" id="summe" hidden>Sechs Bilder sind echte Fotos, sechs hat Gemini generiert.</p>
+  <ul class="nachweis" id="nachweis" aria-label="Urheber:innen der sechs Fotos" hidden></ul>
 </section>
 
 </div>
@@ -202,7 +210,14 @@ html.vollbild .hinweis{display:none}
       k.appendChild(knopf); k.appendChild(unten);
       r.appendChild(k);
     });
-    $('summe').hidden = !offen.every(Boolean);
+    var alle = offen.every(Boolean);
+    $('summe').hidden = !alle;
+    // Sind alle aufgedeckt, stehen Urheber:innen, Lizenz und Link der sechs Fotos auch hier
+    var n = $('nachweis'); n.hidden = !alle; n.innerHTML = '';
+    if (alle) BILDER.forEach(function (b, i) {
+      if (b.ki) return;
+      var li = document.createElement('li'); li.innerHTML = 'Bild ' + (i + 1) + ': ' + quelleHtml(b); n.appendChild(li);
+    });
   }
 
   function wechsle(zumUeberblick) {
