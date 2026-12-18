@@ -16,6 +16,7 @@ legend{padding:0;margin-bottom:6px;font-weight:600;font-size:15px}
 .wahl label{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 12px;border:2px solid var(--gruen);background:var(--creme);font-weight:600;font-size:15px;cursor:pointer}
 .wahl input{accent-color:var(--gruen);width:18px;height:18px;margin:0}
 .wahl label:has(input:checked){background:var(--gruen);color:var(--creme)}
+fieldset:disabled .wahl label{opacity:.45;cursor:default}
 .abschnitt + .abschnitt{margin-top:16px}
 .ausgabe{margin-top:18px;border:3px dashed var(--rot);background:#fff;padding:14px}
 .ausgabe h2{color:var(--rot)}
@@ -62,7 +63,7 @@ legend{padding:0;margin-bottom:6px;font-weight:600;font-size:15px}
 <div><label for="sprache">Sprache der App</label><input type="text" id="sprache" value="Deutsch" autocomplete="off"></div>
 </div>
 
-<fieldset class="abschnitt"><legend>Rückmeldung</legend>
+<fieldset class="abschnitt" id="rueck-wahl"><legend>Rückmeldung</legend>
 <div class="wahl"><label><input type="radio" name="rueck" value="sofort nach jeder Aufgabe" checked>sofort nach jeder Aufgabe</label><label><input type="radio" name="rueck" value="am Ende">am Ende</label></div>
 </fieldset>
 
@@ -98,7 +99,7 @@ legend{padding:0;margin-bottom:6px;font-weight:600;font-size:15px}
     reihe: { name: 'In die richtige Reihenfolge bringen', ablauf: 'Die Einträge erscheinen gemischt als Karten untereinander. Mit Pfeilen nach oben und unten bringt man sie in die richtige Reihenfolge. „Prüfen“ markiert richtige Positionen grün und falsche rot.' },
     karten: { name: 'Lernkarten zum Umdrehen', ablauf: 'Jede Karte zeigt vorne die Frage und dreht sich beim Antippen um. Danach wählt man „Gewusst“ oder „Noch einmal“; Karten mit „Noch einmal“ kommen am Ende wieder.' },
     luecke: { name: 'Lückentext', ablauf: 'Pro Aufgabe ein Satz mit einer Lücke und einem Eingabefeld. Groß- und Kleinschreibung zählt nicht. Die Rückmeldung zeigt die richtige Lösung.' },
-    memory: { name: 'Memory', ablauf: 'Verdeckte Karten, immer zwei aufdecken. Ein Paar besteht aus Begriff und passendem Gegenstück. Gefundene Paare bleiben offen, die Zahl der Züge wird gezählt.' },
+    memory: { name: 'Memory', ablauf: 'Verdeckte Karten, immer zwei aufdecken. Ein Paar besteht aus Begriff und passendem Gegenstück. Gefundene Paare bleiben offen; das Spiel zählt die Züge.' },
     rechnen: { name: 'Rechentrainer mit Rechenweg', ablauf: 'Pro Aufgabe gibt es ein Eingabefeld und den Knopf „Prüfen“. Bei einem Fehler zeigt der Knopf „Rechenweg“ die Lösung Schritt für Schritt.', erzeugt: true }
   };
   // Beispiele nach der GRG-23-Seite; Französisch wie im Türchen
@@ -131,7 +132,14 @@ legend{padding:0;margin-bottom:6px;font-weight:600;font-size:15px}
     p.push('');
     p.push('Rahmen: ' + wert('fach', '[Fach]') + ', ' + wert('stufe', '[Schulstufe/Klasse]') + ', Thema ' + wert('thema', '[Thema]') + '. Gespielt wird ' + radio('ort') + ', eine Runde dauert etwa ' + minuten + (minuten === 1 ? ' Minute' : ' Minuten') + '; reichen die Inhalte dafür nicht, gibt es mehrere Durchgänge mit denselben Inhalten. Sprache der App: ' + wert('sprache', 'Deutsch') + '.');
     p.push('Spielform: ' + f.name + '. ' + f.ablauf);
-    p.push('Ablauf: ' + anzahl + (anzahl === 1 ? ' Aufgabe ' : ' Aufgaben ') + folge + '. Rückmeldung ' + radio('rueck') + '.' + (art === 'memory' ? '' : ' Pro Aufgabe zwei Versuche; die Lösung erscheint erst danach.') + ' Am Schluss eine Übersicht: richtig beim ersten Versuch, richtig beim zweiten, noch offen.');
+    // Versuche und Übersicht passen zur Spielform: Lernkarten schätzt man selbst ein, Memory zählt Züge,
+    // und wer erst am Ende Rückmeldung bekommt, kann keinen zweiten Versuch nutzen
+    var ablauf = 'Ablauf: ' + anzahl + (anzahl === 1 ? ' Aufgabe ' : ' Aufgaben ') + folge + '.';
+    if (art === 'karten') ablauf += ' Am Schluss eine Übersicht: beim ersten Mal gewusst, erst nach Wiederholung gewusst.';
+    else if (art === 'memory') ablauf += ' Am Schluss eine Übersicht mit der Zahl der Züge.';
+    else if (radio('rueck') === 'am Ende') ablauf += ' Rückmeldung erst am Ende; pro Aufgabe ein Versuch. Am Schluss eine Übersicht mit jeder Aufgabe, der gegebenen Antwort und der richtigen Lösung.';
+    else ablauf += ' Rückmeldung sofort nach jeder Aufgabe. Pro Aufgabe zwei Versuche; die Lösung erscheint erst danach. Am Schluss eine Übersicht: richtig beim ersten Versuch, richtig beim zweiten, noch offen.';
+    p.push(ablauf);
     if (f.erzeugt) {
       p.push('Inhalte: Das Spiel erzeugt die Aufgaben selbst nach Zufall' + (inhalt ? ', nach diesen Vorgaben:\n' + inhalt + '\n' : '. ') + 'Zeig mir zuerst fünf Beispielaufgaben mit Rechenweg, bevor du baust. Ich prüfe sie.');
     } else if (inhalt && art === 'quiz') {
@@ -147,6 +155,7 @@ legend{padding:0;margin-bottom:6px;font-weight:600;font-size:15px}
     p.push('');
     p.push($('rueckfragen').checked ? 'Stell mir zuerst bis zu drei Rückfragen, falls etwas unklar ist. Bau dann einen Prototyp.' : 'Bau dann einen Prototyp.');
     $('prompt').textContent = p.join('\n');
+    $('rueck-wahl').disabled = art === 'karten' || art === 'memory';
     var rechnen = !!f.erzeugt;
     $('inhalt-label').textContent = rechnen ? 'Vorgaben für die Aufgaben (Zahlenbereich, Aufgabentypen)' : 'Deine Inhalte (Fragen, Begriffe, Vokabeln)';
     $('inhalt-hinweis').textContent = rechnen ? 'Der Rechentrainer erzeugt die Aufgaben selbst; hier beschreibst du, welche.'
