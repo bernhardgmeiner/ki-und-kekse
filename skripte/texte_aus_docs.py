@@ -8,6 +8,10 @@ import re, sys, pathlib
 WURZEL = pathlib.Path(__file__).resolve().parent.parent
 
 # Platzhalter aus den Docs -> Einbettung auf der Website
+# Sätze, die nach dem Import ersetzt werden (das Google-Doc bleibt, wie es ist)
+STREICHEN = {
+    13: [('Eine Note lässt du dir nicht vorschlagen: Forschende der Universität Osnabrück gaben 2026 dieselben Texte je zehnmal in zwei KI-Korrekturtools ein, und die Bewertung schwankte teils um mehr als eine Note ([netzpolitik.org](https://netzpolitik.org/2026/ki-korrekturhilfe-fuer-die-schule-lerne-schreiben-wie-ein-chatbot/)).', 'Eine Note lässt du dir nicht vorschlagen; sie bleibt deine Entscheidung.')],
+}
 ERSATZ = {
     4: '{{werkzeug: echt-oder-ki | Bilderset mit Auflösung}}',
     5: '{{werkzeug: gruppen-timer | Gruppen-Zufall und Timer}}',
@@ -57,6 +61,8 @@ def zerlege(n, titel, roh):
         text = text.replace(platz[0], ERSATZ[n])
     elif platz:
         raise SystemExit(f'Türchen {n}: unerwarteter Platzhalter {platz}')
+    for alt, neu in STREICHEN.get(n, []):
+        text = text.replace(alt, neu)
     # Überschriften eine Ebene hinauf (### -> ##)
     text = re.sub(r'^(#{3,6}) ', lambda m: m.group(1)[1:] + ' ', text, flags=re.M)
     kopf = [f'nummer: {n}', f'titel: {titel}', f'nutzen: {nutzen}', f'zeit: {zeit}', f'brauchst: {brauchst}']
