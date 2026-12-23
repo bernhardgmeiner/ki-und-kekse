@@ -19,7 +19,6 @@ ERSATZ = {
     12: '{{werkzeug: uebungs-app | Demo: Übungs-App nach der Schularbeit}}',
     19: '{{werkzeug: prompt-baukasten | Prompt-Baukasten für Lernspiele}}',
     21: '{{werkzeug: quizturnier | Quizturnier am Beamer}}',
-    24: 'Die 24 Türchen bleiben offen. Im Jänner wird daraus mehr; wo, erfährst du zuerst auf Instagram: [@bernhard_gmeiner](https://www.instagram.com/bernhard_gmeiner/).',
 }
 KARTEN = {8, 13, 21, 24}          # Tabellen am Handy als Karten
 
