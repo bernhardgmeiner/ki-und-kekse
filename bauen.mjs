@@ -93,9 +93,11 @@ function zuHtml(md, tiefe, t = {}) {
   r.text = function (token) {
     const fertig = textStandard.call(this, token);
     if (token.tokens || ohneVerweis || !t.n) return fertig;
-    return fertig.replace(/Türchen(\s|&nbsp;|\u00a0)(\d{1,2})(?!\d)/g, (alles, _l, zahl) => {
-      const n = +zahl;
-      return n >= 1 && n < t.n ? `<a href="${tiefe}${tueren[n - 1].adresse}/${DATEI}">${alles}</a>` : alles;
+    const ziel = (n, wort) => (n >= 1 && n < t.n ? `<a href="${tiefe}${tueren[n - 1].adresse}/${DATEI}">${wort}</a>` : wort);
+    // Auch Aufzählungen wie „Türchen 1, 4, 15 und 23“: jede Nummer bekommt ihren eigenen Link
+    return fertig.replace(/Türchen(\s|&nbsp;|\u00a0)(\d{1,2})((?:(?:,\s*|\s+(?:und|oder)\s+)\d{1,2})*)(?!\d)/g, (alles, leer, zahl, rest) => {
+      const weitere = rest.replace(/\d{1,2}/g, (z) => ziel(+z, z));
+      return ziel(+zahl, `Türchen${leer}${zahl}`) + weitere;
     });
   };
   r.link = function ({ href, tokens }) {
